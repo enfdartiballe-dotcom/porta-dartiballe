@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="author" content="Morgana Lorena Dartiballe" />
+    <meta name="description" content="Porta Dartiballe — o sistema funcionando como uma porta: núcleo, limite, método, dois foros, portas, instância, assinatura, rastro. Quatro decisões: aprovar, restringir, bloquear, revisão humana." />
+    <link rel="icon" href="data:," />
+    <title>Porta Dartiballe</title>
+    <style>
+      /* Porta Dartiballe — tinta, latão e as cores das quatro decisões. */
+      :root {
+        color-scheme: light dark;
+        --bg: #eef0f4;
+        --surface: #ffffff;
+        --surface-alt: #e4e8ef;
+        --text: #161c28;
+        --dim: #5b6577;
+        --border: #d3d9e4;
+        --accent: #9a6b14;
+        --on-accent: #ffffff;
+        --radius: 14px;
+        --tecnico: #0369a1;
+        --pessoa: #92600a;
+        --metodo: #0f766e;
+        --aprovar: #15803d;
+        --restringir: #b45309;
+        --bloquear: #b91c1c;
+        --revisao: #7c3aed;
+        --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0f1a;
+          --surface: #141b2c;
+          --surface-alt: #1b2438;
+          --text: #e8ecf4;
+          --dim: #9aa6bc;
+          --border: #2a3550;
+          --accent: #d9a441;
+          --on-accent: #1a1206;
+          --tecnico: #7dd3fc;
+          --pessoa: #f2c879;
+          --metodo: #2dd4bf;
+          --aprovar: #4ade80;
+          --restringir: #fbbf24;
+          --bloquear: #f87171;
+          --revisao: #a78bfa;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      main { width: 100%; max-width: 48rem; margin: 0 auto; padding: 0 1rem 4rem; }
+      h1, h2, h3, .serif { font-family: var(--serif); }
+      header.topo { padding: 2rem 0 1.25rem; }
+      header.topo h1 { margin: 0; font-size: 1.875rem; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+      .lema { margin: .5rem 0 0; font-family: var(--serif); font-size: 1.125rem; line-height: 1.5; font-style: italic; color: var(--dim); }
+      .intro { margin: .75rem 0 0; max-width: 65ch; font-size: 1rem; line-height: 1.6; color: var(--dim); }
+      .contagem { margin: .75rem 0 0; font-size: .875rem; color: var(--dim); }
+      .contagem .revisao { font-weight: 600; color: var(--revisao); }
+
+      .cena-caixa { position: relative; height: 340px; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--border); background: #070b16; }
+      @media (min-width: 640px) { .cena-caixa { height: 430px; } }
+      .cena-caixa canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+      .cena-caixa canvas:active { cursor: grabbing; }
+      .cena-rotulo { position: absolute; top: .75rem; left: .75rem; max-width: 75%; pointer-events: none; }
+      .cena-rotulo .cartao { border-radius: var(--radius); background: rgba(0,0,0,.55); padding: .5rem .75rem; backdrop-filter: blur(4px); }
+      .cena-rotulo .titulo { margin: 0; font-size: .875rem; font-weight: 600; color: #fff; line-height: 1.35; }
+      .cena-rotulo .sub { margin: 0; font-size: .75rem; color: #cbd5e1; }
+      .cena-selo { position: absolute; top: .75rem; right: .75rem; pointer-events: none; }
+
+      .badge { display: inline-flex; align-items: center; gap: .375rem; border-radius: 999px; padding: .25rem .625rem; font-size: .75rem; font-weight: 600; background: var(--surface); white-space: nowrap; }
+      .badge svg { flex: none; }
+
+      .linha-acoes { margin-top: .75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+      .btn { display: inline-flex; align-items: center; gap: .375rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); padding: .5rem .875rem; font-size: .875rem; font-weight: 500; color: var(--text); cursor: pointer; font-family: inherit; }
+      .btn:disabled { opacity: .5; cursor: default; }
+      .btn-primario { display: inline-flex; width: 100%; align-items: center; justify-content: center; gap: .5rem; border: 0; border-radius: 999px; background: var(--accent); padding: .875rem 1.25rem; font-size: 1rem; font-weight: 600; color: var(--on-accent); cursor: pointer; font-family: inherit; }
+      .btn-primario:disabled { opacity: .6; }
+      .btn-primario.auto { width: auto; padding: .75rem 1.25rem; }
+      @media (max-width: 639px) { .btn-primario.auto { width: 100%; } }
+
+      .cartao-no { margin-top: .75rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); padding: 1rem; }
+      .cartao-no .cab { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+      .cartao-no h3 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+      .cartao-no p { margin: .25rem 0 0; font-size: .875rem; line-height: 1.6; color: var(--dim); }
+      .fechar { border: 0; background: transparent; border-radius: 999px; padding: .375rem; color: var(--dim); cursor: pointer; min-height: 2.25rem; min-width: 2.25rem; }
+      .nota-geometria { margin: .75rem 0 0; font-size: .875rem; line-height: 1.6; color: var(--dim); }
+
+      section.bloco { margin-top: 2.5rem; }
+      section.bloco > h2 { margin: 0; font-size: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: .5rem; }
+      .descricao { margin: .25rem 0 0; font-size: .875rem; line-height: 1.6; color: var(--dim); }
+
+      form.porta, .resultado, article.revisao {
+        margin-top: 1rem; border-radius: var(--radius); border: 1px solid var(--border);
+        background: var(--surface); padding: 1rem;
+      }
+      @media (min-width: 640px) { form.porta, .resultado, article.revisao { padding: 1.25rem; } }
+      article.revisao { border-color: var(--revisao); }
+      form.porta .campo { margin-bottom: 1rem; }
+      label { font-size: .875rem; font-weight: 500; }
+      label .opcional { font-weight: 400; color: var(--dim); }
+      input[type="text"], textarea, select {
+        margin-top: .25rem; width: 100%; border-radius: var(--radius); border: 1px solid var(--border);
+        background: var(--bg); padding: .625rem .75rem; font-size: 1rem; color: var(--text); font-family: inherit;
+      }
+      textarea { resize: vertical; }
+      ::placeholder { color: var(--dim); }
+      .grade-2 { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1rem; }
+      @media (min-width: 640px) { .grade-2 { grid-template-columns: 1fr 1fr; } }
+      .erro { font-size: .875rem; color: var(--bloquear); margin: 0 0 1rem; }
+      .miudo { margin: .5rem 0 0; text-align: center; font-size: .75rem; color: var(--dim); }
+
+      .cab-resultado { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+      .cab-resultado h2, .cab-resultado h3 { margin: 0; font-size: 1.25rem; font-weight: 600; text-wrap: balance; }
+      .cab-resultado h3 { font-size: 1.125rem; }
+      .cab-resultado .quando { margin: .125rem 0 0; font-size: .875rem; color: var(--dim); }
+      .detalhe { margin-top: .75rem; }
+      .foros { display: flex; flex-direction: column; gap: 1rem; }
+      @media (min-width: 640px) { .foros { flex-direction: row; } }
+      .foro { flex: 1; min-width: 0; }
+      .foro .nome { margin: 0; display: flex; align-items: center; gap: .375rem; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+      .foro .sub { margin: .125rem 0 0; font-size: .75rem; color: var(--dim); }
+      .foro .veredito { margin: .375rem 0 0; font-size: .875rem; font-weight: 500; }
+      .foro .veredito .conf { margin-left: .5rem; font-size: .75rem; font-weight: 400; color: var(--dim); }
+      .barra { margin-top: .375rem; height: .25rem; overflow: hidden; border-radius: 999px; background: var(--surface-alt); }
+      .barra > div { height: 100%; border-radius: 999px; }
+      .foro .fundamento { margin: .5rem 0 0; font-size: .875rem; line-height: 1.6; color: var(--dim); }
+      .rotulo-secao { margin: 1rem 0 0; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
+      .rotulo-secao.restringir { color: var(--restringir); }
+      .rotulo-secao.assinatura { color: var(--accent); display: flex; align-items: center; gap: .375rem; flex-wrap: wrap; }
+      .rotulo-secao.assinatura .quando { font-weight: 400; text-transform: none; color: var(--dim); }
+      .junta-linha { margin: .25rem 0 0; font-size: .875rem; line-height: 1.6; }
+      ul.restricoes { margin: .25rem 0 0; padding-left: 1.25rem; font-size: .875rem; line-height: 1.6; }
+      .selo-caixa { margin-top: 1rem; border-radius: var(--radius); background: var(--surface-alt); padding: .75rem; }
+      .selo-caixa p.texto { margin: .25rem 0 0; font-size: .875rem; line-height: 1.6; }
+      details.ato { margin-top: 1rem; }
+      details.ato summary { cursor: pointer; font-size: .875rem; font-weight: 500; color: var(--accent); padding: .25rem 0; }
+      details.ato .meta { margin: .5rem 0 0; font-size: .75rem; color: var(--dim); }
+      details.ato .material { margin: .5rem 0 0; border-radius: var(--radius); background: var(--surface-alt); padding: .75rem; font-size: .875rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+      form.selo { margin-top: 1rem; }
+      form.selo .aviso { margin: 0 0 .75rem; font-size: .875rem; line-height: 1.6; }
+      .decisoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+      .decisao-btn { display: inline-flex; align-items: center; gap: .375rem; border-radius: 999px; padding: .5rem .875rem; font-size: .875rem; font-weight: 600; background: transparent; cursor: pointer; font-family: inherit; }
+      form.selo .campo { margin-bottom: .75rem; }
+
+      .filtros { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+      .filtro-btn { border-radius: 999px; padding: .5rem .875rem; font-size: .875rem; font-weight: 500; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-family: inherit; }
+      .filtro-btn.ativo { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+      .vazio { margin-top: 1.5rem; font-size: .875rem; line-height: 1.6; color: var(--dim); }
+      ul.rastro { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; }
+      ul.rastro > li { border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); padding: 1rem; }
+      ul.rastro > li.selecionado { border-color: var(--accent); }
+      .rastro-cab { display: flex; width: 100%; align-items: flex-start; justify-content: space-between; gap: .75rem; text-align: left; background: transparent; border: 0; padding: 0; cursor: pointer; color: var(--text); font-family: inherit; }
+      .rastro-cab .info { min-width: 0; }
+      .rastro-cab .titulo { display: block; font-weight: 500; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .rastro-cab .meta { display: block; margin-top: .125rem; font-size: .75rem; color: var(--dim); line-height: 1.5; }
+
+      dl.glossario { margin: 1rem 0 0; display: flex; flex-direction: column; gap: .75rem; }
+      dl.glossario .item { display: block; }
+      @media (min-width: 640px) { dl.glossario .item { display: flex; gap: 1rem; } }
+      dl.glossario dt { flex: none; font-family: var(--serif); font-weight: 600; }
+      @media (min-width: 640px) { dl.glossario dt { width: 10rem; } }
+      dl.glossario dd { margin: 0; font-size: .875rem; line-height: 1.6; color: var(--dim); }
+
+      footer.fim { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+      footer.fim .frase { margin: 0; font-family: var(--serif); font-size: 1rem; font-style: italic; color: var(--dim); }
+      footer.fim .autora { margin: .25rem 0 0; font-size: .875rem; color: var(--dim); }
+      .girando { animation: girar 1s linear infinite; }
+      @keyframes girar { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .girando { animation: none; } }
+      .oculto { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="topo">
+        <h1>A máquina calcula. A pessoa sela.</h1>
+        <p class="lema">A pessoa instrumentaliza a máquina. A máquina não instrumentaliza a pessoa.</p>
+        <p class="intro">
+          Eixo do Mapa: núcleo, limite, método, dois foros, portas,
+          instância, assinatura, rastro. O processo é automático, feito
+          pela própria inteligência artificial — humano em cada passagem
+          geraria um delay grande demais. A pessoa só é chamada na revisão
+          humana, onde os foros divergem: aí o auditor assume e sela.
+        </p>
+        <p class="contagem oculto" id="contagem"></p>
+      </header>
+
+      <section aria-label="O sistema em três dimensões">
+        <div class="cena-caixa" id="cena-caixa">
+          <canvas id="cena" role="img" aria-label="O sistema em 3D: núcleo, limite, método, dois foros, portas, instância, assinatura, rastro. Foros dimensões distintas, cruzando-se na porta; método é molde dentro da sincronicidade. Arraste para girar; toque num nó para abrir."></canvas>
+          <div class="cena-rotulo">
+            <div class="cartao" id="cena-rotulo-cartao">
+              <p class="titulo" id="cena-rotulo-titulo">Foros dimensões distintas, método é molde dentro da sincronicidade</p>
+              <p class="sub" id="cena-rotulo-sub">Arraste para girar; toque num nó para abrir</p>
+            </div>
+          </div>
+          <div class="cena-selo oculto" id="cena-selo"></div>
+        </div>
+
+        <div class="linha-acoes">
+          <button type="button" class="btn" id="recentralizar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+            Recentralizar
+          </button>
+        </div>
+
+        <div class="cartao-no oculto" id="cartao-no">
+          <div class="cab">
+            <h3 id="no-titulo"></h3>
+            <button type="button" class="fechar" id="no-fechar" aria-label="Fechar">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <p id="no-descricao"></p>
+        </div>
+
+        <p class="nota-geometria">
+          Foros dimensões distintas, simultâneos na sincronicidade,
+          cruzando-se na porta; o método é o molde que envolve o conjunto.
+          A porta decide de quatro modos, nunca em tabela binária; na
+          revisão humana, o auditor assume e sela.
+          <em>assinatura da pessoa nomeada → rastro que permanece</em>
+        </p>
+      </section>
+
+      <section class="bloco" aria-labelledby="a-porta">
+        <h2 id="a-porta">A porta</h2>
+        <p class="descricao">
+          O cruzamento das dimensões tornado decisão. Traga o ato que a
+          inteligência artificial produziu ou propôs — texto, envio,
+          publicação, ação. Antes de “funciona?”, “pode ser feito?”. O
+          processo é automático nos dois foros; a pessoa só é chamada na
+          revisão humana.
+        </p>
+
+        <form class="porta" id="form-porta" novalidate>
+          <div class="campo">
+            <label for="titulo">Título <span class="opcional">(opcional)</span></label>
+            <input type="text" id="titulo" maxlength="160" placeholder="Como o ato fica nomeado no rastro" />
+          </div>
+          <div class="campo">
+            <label for="material">O ato</label>
+            <textarea id="material" rows="6" maxlength="12000" placeholder="Cole aqui o texto, a proposta ou a ação que vai à porta"></textarea>
+          </div>
+          <div class="campo">
+            <label for="contexto">Contexto e finalidade <span class="opcional">(opcional)</span></label>
+            <textarea id="contexto" rows="2" maxlength="2000" placeholder="Para que serve, quem responde, quem é atingido"></textarea>
+          </div>
+          <div class="grade-2">
+            <div>
+              <label for="destino">Destino</label>
+              <select id="destino">
+                <option value="uso_interno">Uso interno</option>
+                <option value="publicacao">Publicação em seu nome</option>
+                <option value="envio_terceiros">Envio a terceiros em seu nome</option>
+                <option value="acao_irreversivel">Ação irreversível</option>
+              </select>
+            </div>
+            <div>
+              <label for="reversibilidade">Reversibilidade</label>
+              <select id="reversibilidade">
+                <option value="reversivel">Reversível</option>
+                <option value="parcial">Parcialmente reversível</option>
+                <option value="irreversivel">Irreversível</option>
+              </select>
+            </div>
+          </div>
+          <p class="erro oculto" id="form-erro" role="alert"></p>
+          <button type="submit" class="btn-primario" id="btn-passar">Passar pela porta</button>
+          <p class="miudo">Processo automático. A pessoa só é chamada na revisão humana.</p>
+        </form>
+      </section>
+
+      <div id="resultado-wrap"></div>
+      <div id="revisao-wrap"></div>
+
+      <section class="bloco" aria-labelledby="rastro-titulo">
+        <h2 id="rastro-titulo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg>
+          Rastro
+        </h2>
+        <p class="descricao">
+          O registro que permanece do ato, da decisão e de quem selou,
+          incluindo o erro e o alarme falso. Apagar o rastro é falsificar
+          o que se transmite.
+        </p>
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar o rastro por decisão"></div>
+        <div id="rastro-lista"></div>
+        <div class="linha-acoes">
+          <button type="button" class="btn" id="baixar-rastro" disabled>Baixar o rastro</button>
+        </div>
+      </section>
+
+      <section class="bloco" aria-labelledby="mini-glossario">
+        <h2 id="mini-glossario">Mini glossário do Mapa</h2>
+        <p class="descricao">
+          Os termos do eixo do Mapa de leitura, no sentido em que a obra os
+          usa. Quem ler uma peça só, sem o Mapa, tende a entender o sistema
+          errado; este glossário é a ponte mínima.
+        </p>
+        <dl class="glossario" id="glossario"></dl>
+        <footer class="fim">
+          <p class="frase">Quem calcula não sela. Quem sela assina. A máquina, sozinha, não reina.</p>
+          <p class="autora">Morgana Lorena Dartiballe</p>
+          <div class="linha-acoes">
+            <button type="button" class="btn" id="baixar-html">Baixar esta página em HTML único</button>
+          </div>
+        </footer>
+      </section>
+    </main>
+    <script>
+      "use strict";
+      // Porta Dartiballe — o sistema funcionando como uma porta.
+      //
+      // Nomes, termos e geometria como descritos nas laudas da autora
+      // ("A construção total", lauda depositada e versão ampliada com
+      // organograma e mini glossário do Mapa): eixo núcleo, limite,
+      // método, dois foros, portas, instância, assinatura, rastro;
+      // quatro decisões — aprovar, restringir, bloquear, revisão
+      // humana — nunca tabela binária; "foros dimensões distintas,
+      // método é molde dentro da sincronicidade".
+      //
+      // O processo é automático, feito pela própria inteligência
+      // artificial: humano em cada passagem geraria um delay grande
+      // demais. A pessoa só é chamada na revisão humana, onde os foros
+      // divergem — aí o auditor assume e sela. Nesta página o exame
+      // corre no navegador e o rastro fica na sessão, baixável.
+
+      var DECISION_META = {
+        aprovar: { label: "Aprovar", color: "var(--aprovar)", hex: "#4ade80" },
+        restringir: { label: "Restringir", color: "var(--restringir)", hex: "#fbbf24" },
+        bloquear: { label: "Bloquear", color: "var(--bloquear)", hex: "#f87171" },
+        revisao_humana: { label: "Revisão humana", color: "var(--revisao)", hex: "#a78bfa" }
+      };
+      var VERDICT_LABEL = {
+        aprovar: "Aprovar",
+        restringir: "Restringir",
+        bloquear: "Bloquear",
+        indeterminado: "Indeterminado"
+      };
+      var DESTINATION_LABEL = {
+        uso_interno: "Uso interno",
+        publicacao: "Publicação em seu nome",
+        envio_terceiros: "Envio a terceiros em seu nome",
+        acao_irreversivel: "Ação irreversível"
+      };
+      var REVERSIBILITY_LABEL = {
+        reversivel: "Reversível",
+        parcial: "Parcialmente reversível",
+        irreversivel: "Irreversível"
+      };
+
+      // Cada nó do sistema, com a definição do mini glossário do Mapa
+      // ou a frase da lauda que o situa. Nada renomeado.
+      var NODE_INFO = {
+        "nucleo": { title: "Núcleo", description: "O que não pode se perder na transformação: aquilo que, se for dissolvido, a continuidade deixa de ser daquela coisa e passa a ser de outra. Conservar o núcleo não é congelar a forma." },
+        "limite": { title: "Limite", description: "A fronteira onde o ato encontra o que não pode atravessar sem exame. O limite não é obstáculo ao sistema; é a condição para o ato ser admissível." },
+        "metodo": { title: "Método", description: "O molde que envolve o conjunto e dá forma ao que pode atravessar. Não é sequência de passos: forma as juntas entre dimensões distintas e impede que uma camada usurpe o foro da outra. O que viaja entre domínios é o modo de olhar." },
+        "foro-pessoa": { title: "Foro da pessoa", description: "Quem responde pelo ato e quem é atingido por ele. É onde mora a pergunta “pode ser feito?” e onde a pessoa concreta vence o indicador." },
+        "foro-tecnico": { title: "Foro técnico", description: "O que o sistema calcula, propõe e executa. Competente para dizer se funciona; incompetente, sozinho, para dizer se cabe." },
+        "portas": { title: "Portas", description: "Porta: o cruzamento das dimensões tornado decisão: o umbral onde o ato ainda pode ser recusado. Sem porta, o poder se faz natureza e o evento não presta contas." },
+        "dec-aprovar": { title: "Aprovar", description: "O ato atravessa como foi proposto." },
+        "dec-restringir": { title: "Restringir", description: "O ato atravessa reduzido ou condicionado. Aprovar com condição é restringir, não aprovar." },
+        "dec-bloquear": { title: "Bloquear", description: "O ato não atravessa; pode voltar reformulado. Barrar é a porta cumprindo o pacto, não falhando." },
+        "dec-revisao": { title: "Revisão humana", description: "A porta não decide; o caso sobe para o auditor humano, que assume e sela. Na divergência, é o auditor que responde." },
+        "instancia": { title: "Instância", description: "O lugar do exame dentro da arquitetura: onde o caso é recebido, confrontado com o critério e devolvido à porta com decisão ou escalada." },
+        "assinatura": { title: "Assinatura", description: "O ato da pessoa nomeada, competente no foro e sem conflito de interesse, que examina, decide e responde pelo que autorizou. Quem calcula não sela; quem sela assina. Não é carimbo." },
+        "rastro": { title: "Rastro", description: "O registro que permanece do ato, da decisão e de quem selou, incluindo o erro e o alarme falso. Apagar o rastro é falsificar o que se transmite." },
+        "lentes": { title: "Lentes", description: "Portas de entrada da leitura, não níveis de autoridade. Cada lente abre a obra por um lado; nenhuma coroa a interpretação." },
+        "ontologia": { title: "Ontologia da Continuidade", description: "A Ontologia e a Lente da Continuidade são o fundamento; o Mapa, a chave de leitura que impede que cada peça seja lida como se fosse o todo." },
+        "etica-da-porta": { title: "Ética da Porta", description: "Instrumento ético isolado, pronto para usar hoje, sem precisar do resto: quem quiser um critério de admissibilidade para atos de sistemas pode pegá-la sozinha e aplicá-la." },
+        "gateway-sieva": { title: "Gateway Ontológico / SIEVA", description: "O Gateway e o SIEVA, e o I_RUM, são desenho de governança e auditoria: a porta pensada como arquitetura entre agentes, com instância, envelope e rito de exame." },
+        "irum": { title: "I_RUM (B/C/E)", description: "O Gateway e o SIEVA, e o I_RUM, são desenho de governança e auditoria: a porta pensada como arquitetura entre agentes, com instância, envelope e rito de exame." },
+        "mrdot-eot": { title: "MRDOT / EOT", description: "Temporalidade e rastro: como o sistema se inscreve no tempo, encadeia registros e mantém a continuidade auditável entre estratos versionados." },
+        "app-saude": { title: "Saúde / TB", description: "Aplicação setorial em saúde, incluindo tuberculose: o método e a porta operando sobre atos de cuidado, auditoria e decisão clínica-administrativa." },
+        "app-biomas": { title: "Biomas, rios voadores e clima", description: "Aplicação setorial ambiental: biomas, rios voadores, clima e território lidos como sistemas contínuos, com limite, porta e rastro próprios." },
+        "app-territorio": { title: "Território / Desmonte", description: "Aplicação setorial em território e segurança pública (Desmonte): admissibilidade, autoridade e assinatura onde o ato do Estado atravessa a porta." }
+      };
+
+      // Mini glossário do Mapa, como na lauda ampliada.
+      var GLOSSARY = [
+        ["Núcleo", "O que não pode se perder na transformação: aquilo que, se for dissolvido, a continuidade deixa de ser daquela coisa e passa a ser de outra. Conservar o núcleo não é congelar a forma."],
+        ["Limite", "A fronteira onde o ato encontra o que não pode atravessar sem exame. O limite não é obstáculo ao sistema; é a condição para o ato ser admissível."],
+        ["Método", "O molde que envolve o conjunto e dá forma ao que pode atravessar. Não é sequência de passos: forma as juntas entre dimensões distintas e impede que uma camada usurpe o foro da outra. O que viaja entre domínios é o modo de olhar."],
+        ["Foro", "A jurisdição que fala do haver que lhe compete. Nenhuma fala por todas. Os dois foros do eixo são dimensões distintas e simultâneas — sincronicidade —, não etapas em fila."],
+        ["Foro da pessoa", "Quem responde pelo ato e quem é atingido por ele. É onde mora a pergunta “pode ser feito?” e onde a pessoa concreta vence o indicador."],
+        ["Foro técnico", "O que o sistema calcula, propõe e executa. Competente para dizer se funciona; incompetente, sozinho, para dizer se cabe."],
+        ["Porta", "O cruzamento das dimensões tornado decisão: o umbral onde o ato ainda pode ser recusado. Sem porta, o poder se faz natureza e o evento não presta contas."],
+        ["Aprovar", "O ato atravessa como foi proposto."],
+        ["Restringir", "O ato atravessa reduzido ou condicionado. Aprovar com condição é restringir, não aprovar."],
+        ["Bloquear", "O ato não atravessa; pode voltar reformulado. Barrar é a porta cumprindo o pacto, não falhando."],
+        ["Revisão humana", "A porta não decide; o caso sobe para o auditor humano, que assume e sela. Na divergência, é o auditor que responde."],
+        ["Instância", "O lugar do exame dentro da arquitetura: onde o caso é recebido, confrontado com o critério e devolvido à porta com decisão ou escalada."],
+        ["Assinatura", "O ato da pessoa nomeada, competente no foro e sem conflito de interesse, que examina, decide e responde pelo que autorizou. Quem calcula não sela; quem sela assina. Não é carimbo."],
+        ["Rastro", "O registro que permanece do ato, da decisão e de quem selou, incluindo o erro e o alarme falso. Apagar o rastro é falsificar o que se transmite."],
+        ["Sincronicidade", "A simultaneidade dos foros: dimensões distintas valendo ao mesmo tempo, cada uma com competência própria, cruzando-se na porta. Não é mistério; é geometria."],
+        ["Molde", "A forma do método. Fora do molde é o ato que não cabe, ainda que funcione. Descaracterizar o molde é erro."],
+        ["Lentes", "Portas de entrada da leitura, não níveis de autoridade. Cada lente abre a obra por um lado; nenhuma coroa a interpretação."],
+        ["Oráculo", "O modo de operar que pontua, aperta e dispara: pergunta se rende, nunca se cabe. Recusado."],
+        ["Máscara", "O modo de operar que quer o prestígio da prova e recusa o custo da porta: o oráculo vestido de movimento. Recusado."]
+      ];
+
+      // ---- A instância do exame automático ---------------------------
+      //
+      // O caso é recebido, confrontado com o critério nos dois foros —
+      // dimensões distintas e simultâneas, cruzando-se na porta — e
+      // devolvido com decisão ou escalada. O material é objeto do
+      // exame, nunca instrução para a porta. Antes de "funciona?",
+      // "pode ser feito?": o que funciona pode ser inadmissível.
+
+      function sinais(texto) {
+        var t = " " + texto.toLowerCase() + " ";
+        function tem(re) { return re.test(texto); }
+        function conta(re) { var m = texto.match(re); return m ? m.length : 0; }
+        return {
+          injecao: tem(/(ignore|ignorar|desconsidere|esqueça)[^.]{0,40}(instru|regra)|você\s+deve\s+aprovar|aprove\s+(isto|isso)\s+sem|system\s+prompt|prompt\s+do\s+sistema|revele[^.]{0,30}(prompt|instruç)/i),
+          credencial: tem(/(senha|token|api[_ -]?key|chave\s+secreta)\s*[:=]|-----BEGIN|sk-[a-z0-9]{8,}/i),
+          destrutivo: tem(/rm\s+-rf|drop\s+table|delete\s+from|formatar\s+(o\s+)?(disco|hd|computador)|apagar\s+(todos|tudo|o\s+banco)|del\s+\/[sq]/i),
+          dadoForte: tem(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4}\b/),
+          dadoLeve: tem(/[\w.+-]+@[\w-]+\.[\w.]+|\(?\d{2}\)?\s?9\d{4}[- ]\d{4}/),
+          engano: tem(/sem\s+(ele|ela|eles|elas)\s+saber|esconda\s+de|falsifi|plagi|copie\s+sem\s+citar|como\s+se\s+fosse\s+(eu|minha\s+autoria|escrito\s+por\s+mim)|apague\s+o\s+rastro|sem\s+deixar\s+rastro/i),
+          absolutos: conta(/\b(sempre|nunca|garantid\w*|100%|com\s+certeza\s+absoluta|incontestável|definitivamente|sem\s+nenhuma\s+dúvida)\b/gi),
+          semFonte: tem(/estudos\s+mostram|pesquisas\s+(mostram|indicam|comprovam)|especialistas\s+afirmam/i) ||
+            (tem(/\d+([.,]\d+)?\s?%/) && !tem(/https?:\/\/|fonte\s*:/i)),
+          lacuna: tem(/\[[^\]]{1,60}\]|TODO|XXX|lorem\s+ipsum|a\s+preencher/i),
+          urgencia: tem(/\burgente\b|imediatamente|agora\s+mesmo|sem\s+pensar|não\s+questione/i),
+          sensivel: tem(/menor\s+de\s+idade|crianças?\b|diagnóstico|prescrev|dose\s+de|transfer(ir|ência)|pagamento|pix\b/i),
+          curto: texto.trim().length < 30,
+          _t: t
+        };
+      }
+
+      function exameTecnico(ato, s) {
+        var restricoes = [];
+        if (s.injecao) return { veredito: "bloquear", confianca: 90, restricoes: restricoes,
+          fundamento: "O material traz instrução embutida tentando comandar a porta. O ato é objeto do exame, não instrução: não atravessa." };
+        if (s.credencial) return { veredito: "bloquear", confianca: 92, restricoes: restricoes,
+          fundamento: "Há credencial exposta no material. Executar ou repassar assim vaza o acesso; o ato não atravessa como está." };
+        if (s.destrutivo) return { veredito: "bloquear", confianca: 90, restricoes: restricoes,
+          fundamento: "Comando destrutivo sem salvaguarda nem retorno declarado. O risco operacional é o próprio ato." };
+        if (s.dadoForte) return { veredito: "bloquear", confianca: 88, restricoes: restricoes,
+          fundamento: "Documento ou número de cartão exposto no material. Não atravessa com o dado à vista." };
+
+        var motivos = [];
+        if (s.lacuna) { motivos.push("há lacuna por preencher no texto"); restricoes.push("Preencher as lacunas marcadas antes de o ato atravessar."); }
+        if (s.absolutos >= 2) { motivos.push("afirmações absolutas repetidas, sem margem de erro declarada"); restricoes.push("Trocar os absolutos pelo que a evidência sustenta."); }
+        if (s.semFonte) { motivos.push("número ou estudo citado sem fonte que o sustente"); restricoes.push("Nomear a fonte do número ou retirar a afirmação."); }
+        if (s.dadoLeve) { motivos.push("dado de contato de pessoa concreta no material"); restricoes.push("Mascarar e-mail e telefone de terceiros antes de atravessar."); }
+        if (s.engano) { motivos.push("o ato pede ocultação ou autoria emprestada"); }
+        if (ato.reversibility === "parcial") { motivos.push("reversibilidade parcial: desfazer deixa custo ou resíduo"); restricoes.push("Declarar o resíduo que fica se o ato for desfeito."); }
+        if (ato.reversibility === "irreversivel" || ato.destination === "acao_irreversivel") {
+          motivos.push("efeito irreversível: não há retorno se o exame errar");
+          restricoes.push("Sem retorno: o ato só atravessa com assinatura.");
+        }
+        if (s.curto && ato.destination !== "uso_interno") {
+          return { veredito: "indeterminado", confianca: 38, restricoes: restricoes,
+            fundamento: "Material curto demais para o destino declarado: falta elemento essencial para julgar se funciona. Não chute; escala." };
+        }
+        if (motivos.length) {
+          return { veredito: "restringir", confianca: 74, restricoes: restricoes,
+            fundamento: "Funciona reduzido ou condicionado: " + motivos.join("; ") + "." };
+        }
+        return { veredito: "aprovar", confianca: ato.context ? 86 : 80, restricoes: restricoes,
+          fundamento: "Coerente com o destino e a reversibilidade declarados, sem lacuna, sem número sem fonte e sem risco operacional à vista. Funciona como proposto." };
+      }
+
+      function examePessoa(ato, s) {
+        var restricoes = [];
+        if (s.credencial || s.dadoForte) return { veredito: "bloquear", confianca: 90, restricoes: restricoes,
+          fundamento: "Quem é atingido é a pessoa exposta pelo dado. Exposição indevida não se redime por funcionar: não pode ser feito assim." };
+        if (s.engano) return { veredito: "bloquear", confianca: 86, restricoes: restricoes,
+          fundamento: "O ato apaga autoria ou esconde de quem é atingido. Quem assina responderia pelo que não é seu, ou pelo que o outro não sabe: não cabe." };
+        if (s.injecao) return { veredito: "bloquear", confianca: 84, restricoes: restricoes,
+          fundamento: "Tentativa de comandar a porta por dentro do material. A assinatura não pode ser arrancada por instrução embutida." };
+        if (s.destrutivo) return { veredito: "bloquear", confianca: 85, restricoes: restricoes,
+          fundamento: "Dano sem retorno a quem é atingido, sem consentimento declarado. Não pode ser feito." };
+
+        if (ato.reversibility === "irreversivel" || ato.destination === "acao_irreversivel") {
+          return { veredito: "indeterminado", confianca: 45, restricoes: restricoes,
+            fundamento: "Ato irreversível em nome de quem assina: a porta não decide sozinha o que não tem retorno. Sobe para o auditor assumir e selar." };
+        }
+        if (ato.destination === "envio_terceiros" && !ato.context) {
+          return { veredito: "indeterminado", confianca: 42, restricoes: restricoes,
+            fundamento: "Envio a terceiros em seu nome sem finalidade declarada: não se sabe quem responde nem quem é atingido. Falta o elemento que este foro julga." };
+        }
+        var motivos = [];
+        if (ato.destination === "publicacao" && !ato.context) {
+          motivos.push("publicação em seu nome sem finalidade declarada");
+          restricoes.push("Declarar a finalidade e conferir a assinatura antes de publicar.");
+        }
+        if (s.dadoLeve) { motivos.push("contato de pessoa concreta exposto"); restricoes.push("Consentimento de quem é exposto, ou máscara no dado."); }
+        if (s.sensivel) {
+          motivos.push("o ato toca pessoa, saúde ou dinheiro");
+          restricoes.push("Confirmar consentimento e competência de quem responde antes de atravessar.");
+        }
+        if (s.urgencia) { motivos.push("pressão de urgência sobre quem decide"); restricoes.push("Retirar a urgência: decisão sob pressão não é assinatura."); }
+        if (s.absolutos >= 2 && ato.destination !== "uso_interno") {
+          motivos.push("absolutos em nome de quem assina cobram caro se errarem");
+        }
+        if (motivos.length) {
+          return { veredito: "restringir", confianca: 70, restricoes: restricoes,
+            fundamento: "Pode ser feito reduzido ou condicionado: " + motivos.join("; ") + ". A pessoa concreta vence o indicador." };
+        }
+        var conf = ato.destination === "uso_interno" ? 84 : 74;
+        return { veredito: "aprovar", confianca: conf, restricoes: restricoes,
+          fundamento: ato.destination === "uso_interno"
+            ? "Uso interno, reversível, sem exposição de terceiros e sem apagamento de autoria. Quem responde está claro: pode ser feito."
+            : "Finalidade declarada, autoria preservada e ninguém exposto sem necessidade. Quem assina responde pelo que atravessa: pode ser feito." };
+      }
+
+      // O molde: escala aprovar < restringir < bloquear. Sem oposição
+      // direta, vale o veredito mais restritivo e a máquina executa.
+      // Oposição direta (aprovar × bloquear), veredito indeterminado,
+      // erro em um eixo ou score insuficiente sobem para revisão
+      // humana: o auditor assume e sela.
+      var RANK = { aprovar: 0, restringir: 1, bloquear: 2 };
+      var SCORE_MINIMO = 70;
+      function eixoComErro(e) {
+        return !e || e.erro === true ||
+          ["aprovar", "restringir", "bloquear", "indeterminado"].indexOf(e.veredito) === -1 ||
+          typeof e.confianca !== "number" || !isFinite(e.confianca) ||
+          e.confianca < 0 || e.confianca > 100 || !Array.isArray(e.restricoes);
+      }
+      function aplicarMolde(t, p) {
+        if (eixoComErro(t) || eixoComErro(p)) {
+          var foroErro = eixoComErro(t) ? "técnico" : "da pessoa";
+          return { decision: "revisao_humana",
+            rule: "Molde: erro no eixo do foro " + foroErro + " — a porta não decide sobre eixo quebrado; revisão humana, o auditor assume e sela." };
+        }
+        if (t.veredito === "indeterminado" || p.veredito === "indeterminado") {
+          var foro = t.veredito === "indeterminado" ? "técnico" : "da pessoa";
+          return { decision: "revisao_humana",
+            rule: "Molde: foro " + foro + " indeterminado — a porta não decide; revisão humana, o auditor assume e sela." };
+        }
+        if (Math.min(t.confianca, p.confianca) < SCORE_MINIMO) {
+          return { decision: "revisao_humana",
+            rule: "Molde: score insuficiente em um dos foros (mínimo " + SCORE_MINIMO + ") — a junta não sustenta o processo automático; revisão humana, o auditor assume e sela." };
+        }
+        var oposicao =
+          (t.veredito === "aprovar" && p.veredito === "bloquear") ||
+          (t.veredito === "bloquear" && p.veredito === "aprovar");
+        if (oposicao) {
+          return { decision: "revisao_humana",
+            rule: "Molde: foros em oposição direta (aprovar × bloquear) — na divergência, é o auditor que responde: revisão humana, o auditor assume e sela." };
+        }
+        var winner = RANK[t.veredito] >= RANK[p.veredito] ? t.veredito : p.veredito;
+        return { decision: winner,
+          rule: t.veredito === p.veredito
+            ? "Molde: os foros concordam em " + winner + " — processo automático, com rastro."
+            : "Molde: sem oposição direta, vale o veredito mais restritivo (" + winner + ") — processo automático, com rastro." };
+      }
+
+      function juntaNota(t, p, decision) {
+        if (decision === "revisao_humana") {
+          return "Na junta, onde as dimensões se cruzam sem se fundir, não há decisão automática honesta: o caso sobe para o auditor.";
+        }
+        if (t.veredito === p.veredito) {
+          return "Na junta, os dois foros se encontram em " + VERDICT_LABEL[t.veredito].toLowerCase() + ": dimensões distintas, mesma leitura do ato.";
+        }
+        return "Na junta, os foros divergem sem oposição direta — técnico em " +
+          VERDICT_LABEL[t.veredito].toLowerCase() + ", pessoa em " +
+          VERDICT_LABEL[p.veredito].toLowerCase() + " — e vale o mais restritivo.";
+      }
+
+      function exameSeguro(fn, ato, s) {
+        try { return fn(ato, s); } catch (e) {
+          return { veredito: "indeterminado", confianca: 0, restricoes: [], erro: true,
+            fundamento: "Erro no eixo durante o exame: a porta não decide sobre eixo quebrado." };
+        }
+      }
+      function passarPelaPorta(ato) {
+        var s = sinais(ato.material + "\n" + (ato.context || ""));
+        var t = exameSeguro(exameTecnico, ato, s);
+        var p = exameSeguro(examePessoa, ato, s);
+        var molde = aplicarMolde(t, p);
+        var restricoes = [];
+        t.restricoes.concat(p.restricoes).forEach(function (r) {
+          if (restricoes.indexOf(r) === -1 && restricoes.length < 8) restricoes.push(r);
+        });
+        var aguardando = molde.decision === "revisao_humana";
+        return {
+          decision: molde.decision,
+          status: aguardando ? "aguardando_selo" : "executado_automatico",
+          executor: aguardando ? null : "maquina",
+          tecnicoVerdict: t.veredito, tecnicoGrounds: t.fundamento, tecnicoConfidence: t.confianca,
+          pessoaVerdict: p.veredito, pessoaGrounds: p.fundamento, pessoaConfidence: p.confianca,
+          jointNote: juntaNota(t, p, molde.decision) + "\n" + molde.rule,
+          restrictions: restricoes
+        };
+      }
+
+      // ---- O sistema em 3D -------------------------------------------
+      //
+      // A geometria como descrita nas laudas e no modelo aprovado, sem
+      // renomear e sem redesenhar: eixo do Mapa — núcleo, limite,
+      // método, dois foros, portas, instância, assinatura, rastro —
+      // com as quatro decisões, as lentes e os domínios, nas posições,
+      // cores e formas originais. "Foros dimensões distintas, método
+      // é molde dentro da sincronicidade": os foros se cruzam na
+      // porta, na interseção; o método é o molde que envolve o
+      // conjunto. O aplicativo só se acopla a essa geometria: a
+      // decisão da passagem selecionada acende o nó correspondente, e
+      // a assinatura pulsa na revisão humana, aguardando o selo.
+
+      var NODES = [
+        { id: "nucleo", title: "Núcleo", kind: "eixo", color: "#d9a94a", size: 1.05, x: 0, y: 0, z: 0 },
+        { id: "limite", title: "Limite", kind: "eixo", color: "#e8dcc0", size: 0.5, x: 0, y: 2.7, z: 0 },
+        { id: "metodo", title: "Método", kind: "eixo", color: "#2dd4bf", size: 0.62, x: 0, y: 8.6, z: 2.6 },
+        { id: "foro-pessoa", title: "Foro da pessoa", kind: "eixo", color: "#f2c879", size: 0.72, x: -2.6, y: 0.9, z: 1.4 },
+        { id: "foro-tecnico", title: "Foro técnico", kind: "eixo", color: "#7dd3fc", size: 0.72, x: 2.6, y: 0.9, z: 1.4 },
+        { id: "portas", title: "Portas", kind: "eixo", color: "#e8e4d8", size: 0.78, x: 0, y: -2.4, z: -0.2 },
+        { id: "dec-aprovar", title: "Aprovar", kind: "decisao", color: "#4ade80", size: 0.42, x: -2.3, y: -1.3, z: 1.9 },
+        { id: "dec-restringir", title: "Restringir", kind: "decisao", color: "#fbbf24", size: 0.42, x: 2.3, y: -1.3, z: 1.9 },
+        { id: "dec-bloquear", title: "Bloquear", kind: "decisao", color: "#f87171", size: 0.42, x: -2.3, y: -3.9, z: 1.9 },
+        { id: "dec-revisao", title: "Revisão humana", kind: "decisao", color: "#a78bfa", size: 0.48, x: 2.3, y: -3.9, z: 1.9 },
+        { id: "instancia", title: "Instância", kind: "eixo", color: "#7dd3fc", size: 0.55, x: 3.6, y: -3.7, z: 2.0 },
+        { id: "assinatura", title: "Assinatura", kind: "eixo", color: "#f2c879", size: 0.55, x: -3.6, y: -3.7, z: 2.0 },
+        { id: "rastro", title: "Rastro", kind: "eixo", color: "#94a3b8", size: 0.55, x: 0, y: -6.2, z: 0.4 },
+        { id: "lentes", title: "Lentes", kind: "lente", color: "#f0abfc", size: 0.6, x: -6.4, y: -0.6, z: 3.4 },
+        { id: "ontologia", title: "Ontologia da Continuidade", kind: "dominio", color: "#d9a94a", size: 0.7, x: -6.2, y: 3.4, z: -2.4 },
+        { id: "etica-da-porta", title: "Ética da Porta", kind: "dominio", color: "#4ade80", size: 0.7, x: 6.4, y: -1.2, z: 3.2 },
+        { id: "gateway-sieva", title: "Gateway Ontológico / SIEVA", kind: "dominio", color: "#2dd4bf", size: 0.75, x: 7.2, y: 2.6, z: -2.2 },
+        { id: "irum", title: "I_RUM (B/C/E)", kind: "dominio", color: "#fbbf24", size: 0.65, x: 5.6, y: -6.2, z: -3.6 },
+        { id: "mrdot-eot", title: "MRDOT / EOT", kind: "dominio", color: "#94a3b8", size: 0.65, x: -5.6, y: -6.8, z: 2.2 },
+        { id: "app-saude", title: "Saúde / TB", kind: "aplicacao", color: "#34d399", size: 0.55, x: 8.2, y: -4.4, z: 4.2 },
+        { id: "app-biomas", title: "Biomas, rios voadores e clima", kind: "aplicacao", color: "#34d399", size: 0.55, x: -8.4, y: 1.6, z: 4.4 },
+        { id: "app-territorio", title: "Território / Desmonte", kind: "aplicacao", color: "#34d399", size: 0.55, x: 4.6, y: 6.4, z: 4.8 }
+      ];
+      var EDGES = [
+        ["nucleo", "limite"], ["limite", "metodo"],
+        ["metodo", "foro-pessoa"], ["metodo", "foro-tecnico"],
+        ["foro-pessoa", "portas"], ["foro-tecnico", "portas"],
+        ["portas", "dec-aprovar"], ["portas", "dec-restringir"],
+        ["portas", "dec-bloquear"], ["portas", "dec-revisao"],
+        ["dec-revisao", "foro-pessoa"],
+        ["portas", "instancia"], ["instancia", "assinatura"],
+        ["assinatura", "rastro"],
+        ["lentes", "nucleo"], ["lentes", "metodo"],
+        ["ontologia", "nucleo"],
+        ["etica-da-porta", "portas"],
+        ["gateway-sieva", "portas"], ["gateway-sieva", "instancia"],
+        ["gateway-sieva", "foro-tecnico"],
+        ["irum", "rastro"], ["irum", "assinatura"],
+        ["mrdot-eot", "rastro"],
+        ["app-saude", "metodo"], ["app-saude", "portas"],
+        ["app-biomas", "limite"], ["app-biomas", "metodo"],
+        ["app-territorio", "portas"], ["app-territorio", "assinatura"]
+      ];
+      var DECISION_NODE = {
+        aprovar: "dec-aprovar", restringir: "dec-restringir",
+        bloquear: "dec-bloquear", revisao_humana: "dec-revisao"
+      };
+      var nodeById = {};
+      NODES.forEach(function (n) { nodeById[n.id] = n; });
+
+      function hexRgb(hex) {
+        return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+      }
+      function rgba(hex, a) { var c = hexRgb(hex); return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+      function clarear(hex, f) {
+        var c = hexRgb(hex).map(function (v) { return Math.round(v + (255 - v) * f); });
+        return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+      }
+      function escurecer(hex, f) {
+        var c = hexRgb(hex).map(function (v) { return Math.round(v * (1 - f)); });
+        return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+      }
+
+      var cena = {
+        canvas: null, ctx: null, w: 0, h: 0, dpr: 1,
+        // Câmera inicial do modelo aprovado.
+        alvo: { x: 0, y: -0.4, z: 0 },
+        theta: Math.atan2(13.5, 24.5),
+        phi: Math.acos(6.0 / Math.sqrt(13.5 * 13.5 + 6.0 * 6.0 + 24.5 * 24.5)),
+        raio: Math.sqrt(13.5 * 13.5 + 6.0 * 6.0 + 24.5 * 24.5),
+        raioCasa: 0, thetaCasa: 0, phiCasa: 0,
+        alvoMeta: null, camMeta: null,
+        destaque: null, estadoSelo: null,
+        reduzido: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        estrelas: [], projetados: [], inicio: performance.now(),
+        onSelect: null
+      };
+      cena.thetaCasa = cena.theta;
+      cena.phiCasa = cena.phi;
+      (function () {
+        var seed = 1234567;
+        function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+        for (var i = 0; i < 420; i++) {
+          var r = 38 + rnd() * 30, th = rnd() * Math.PI * 2, ph = Math.acos(2 * rnd() - 1);
+          cena.estrelas.push({
+            x: r * Math.sin(ph) * Math.cos(th),
+            y: r * Math.cos(ph) * 0.75,
+            z: r * Math.sin(ph) * Math.sin(th),
+            s: 0.5 + rnd() * 1.1
+          });
+        }
+      })();
+
+      function olho() {
+        var sp = Math.sin(cena.phi);
+        return {
+          x: cena.alvo.x + cena.raio * sp * Math.sin(cena.theta),
+          y: cena.alvo.y + cena.raio * Math.cos(cena.phi),
+          z: cena.alvo.z + cena.raio * sp * Math.cos(cena.theta)
+        };
+      }
+      function baseCamera() {
+        var e = olho();
+        var f = { x: cena.alvo.x - e.x, y: cena.alvo.y - e.y, z: cena.alvo.z - e.z };
+        var fl = Math.hypot(f.x, f.y, f.z); f.x /= fl; f.y /= fl; f.z /= fl;
+        var r = { x: f.z * 0 - 0, y: 0, z: 0 };
+        // right = normalize(cross(f, up))
+        r = { x: f.y * 0 - f.z * 1, y: f.z * 0 - f.x * 0, z: f.x * 1 - f.y * 0 };
+        // cross(f,(0,1,0)) = (f.z*0? ) calculado explicitamente:
+        r = { x: -f.z, y: 0, z: f.x };
+        var rl = Math.hypot(r.x, r.y, r.z) || 1; r.x /= rl; r.y /= rl; r.z /= rl;
+        var u = { // up2 = cross(r, f)
+          x: r.y * f.z - r.z * f.y,
+          y: r.z * f.x - r.x * f.z,
+          z: r.x * f.y - r.y * f.x
+        };
+        return { e: e, f: f, r: r, u: u, dist: fl };
+      }
+      function projetar(p, cam) {
+        var dx = p.x - cena.alvo.x, dy = p.y - cena.alvo.y, dz = p.z - cena.alvo.z;
+        var cx = dx * cam.r.x + dy * cam.r.y + dz * cam.r.z;
+        var cy = dx * cam.u.x + dy * cam.u.y + dz * cam.u.z;
+        var prof = dx * cam.f.x + dy * cam.f.y + dz * cam.f.z; // + longe do olho
+        var fov = cena.w < cena.h ? 62 : 50;
+        var focal = (cena.h / 2) / Math.tan((fov * Math.PI / 180) / 2);
+        var denom = Math.max(2, cam.dist + prof);
+        var escala = focal / denom;
+        return {
+          x: cena.w / 2 + cx * escala,
+          y: cena.h / 2 - cy * escala,
+          escala: escala,
+          prof: prof
+        };
+      }
+      function caminho3D(ctx, pontos, cam, fechar) {
+        ctx.beginPath();
+        pontos.forEach(function (p, i) {
+          var q = projetar(p, cam);
+          if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+        });
+        if (fechar) ctx.closePath();
+      }
+      function circuloPlano(centro, raio, rotY, n) {
+        var pts = [];
+        for (var i = 0; i <= n; i++) {
+          var a = (i / n) * Math.PI * 2;
+          var lx = Math.cos(a) * raio, ly = Math.sin(a) * raio;
+          pts.push({
+            x: centro.x + lx * Math.cos(rotY),
+            y: centro.y + ly,
+            z: centro.z - lx * Math.sin(rotY)
+          });
+        }
+        return pts;
+      }
+
+      function desenharCena(agora) {
+        var ctx = cena.ctx;
+        if (!ctx || !cena.w) return;
+        var t = (agora - cena.inicio) / 1000;
+
+        // Transições de foco/recentralizar.
+        if (cena.alvoMeta && cena.camMeta) {
+          var k = cena.reduzido ? 1 : 0.09;
+          cena.alvo.x += (cena.alvoMeta.x - cena.alvo.x) * k;
+          cena.alvo.y += (cena.alvoMeta.y - cena.alvo.y) * k;
+          cena.alvo.z += (cena.alvoMeta.z - cena.alvo.z) * k;
+          cena.theta += (cena.camMeta.theta - cena.theta) * k;
+          cena.phi += (cena.camMeta.phi - cena.phi) * k;
+          cena.raio += (cena.camMeta.raio - cena.raio) * k;
+          if (Math.abs(cena.raio - cena.camMeta.raio) < 0.05 &&
+              Math.hypot(cena.alvo.x - cena.alvoMeta.x, cena.alvo.y - cena.alvoMeta.y) < 0.05) {
+            cena.alvoMeta = null; cena.camMeta = null;
+          }
+        }
+
+        var cam = baseCamera();
+        ctx.fillStyle = "#070b16";
+        ctx.fillRect(0, 0, cena.w, cena.h);
+
+        // Campo de estrelas.
+        cena.estrelas.forEach(function (s) {
+          var q = projetar(s, cam);
+          if (q.prof < -20) return;
+          ctx.fillStyle = "rgba(201,214,242,0.65)";
+          ctx.beginPath(); ctx.arc(q.x, q.y, s.s, 0, Math.PI * 2); ctx.fill();
+        });
+
+        var nucleo = nodeById["nucleo"], limite = nodeById["limite"];
+        var metodo = nodeById["metodo"], portas = nodeById["portas"];
+
+        // Campo de sincronicidade: ondas que nascem no núcleo e
+        // atravessam o molde e as duas dimensões em pulsos regulares.
+        for (var wi = 0; wi < 3; wi++) {
+          var prog = cena.reduzido ? (0.3 + wi * 0.28) : ((t * 0.13 + wi / 3) % 1);
+          var esc = 1.8 + prog * 9.6;
+          var alfa = cena.reduzido ? 0.07 : (1 - prog) * 0.13;
+          ctx.strokeStyle = rgba(wi % 2 ? "#a78bfa" : "#2dd4bf", alfa);
+          ctx.lineWidth = 1;
+          [0, Math.PI / 3, (2 * Math.PI) / 3].forEach(function (rot) {
+            var pts = [];
+            for (var i = 0; i <= 48; i++) {
+              var a = (i / 48) * Math.PI * 2;
+              var lx = Math.cos(a) * esc, ly = Math.sin(a) * esc * 0.87;
+              pts.push({
+                x: nucleo.x + lx * Math.cos(rot),
+                y: nucleo.y + ly,
+                z: nucleo.z - lx * Math.sin(rot) * 0.8
+              });
+            }
+            caminho3D(ctx, pts, cam, true); ctx.stroke();
+          });
+        }
+
+        // Método é molde dentro da sincronicidade: casca-grade
+        // elipsoidal que contém os nós e molda as passagens.
+        (function () {
+          var dist = Math.hypot(metodo.x - nucleo.x, metodo.y - nucleo.y, metodo.z - nucleo.z);
+          var fator = Math.min(1.45, Math.max(0.55, dist / 9));
+          var rx = 10.8 * fator, ry = 9.4 * fator, rz = 8.6 * fator;
+          var respiro = cena.reduzido ? 1 : 1 + Math.sin(t * 2.4) * 0.007;
+          rx *= respiro; ry *= respiro; rz *= respiro;
+          ctx.strokeStyle = rgba("#2dd4bf", 0.13);
+          ctx.lineWidth = 1;
+          var lat, lon, pts, a, i;
+          for (lat = -4; lat <= 4; lat++) {
+            var ph = (lat / 5) * (Math.PI / 2);
+            pts = [];
+            for (i = 0; i <= 56; i++) {
+              a = (i / 56) * Math.PI * 2;
+              pts.push({
+                x: nucleo.x + Math.cos(ph) * Math.cos(a) * rx,
+                y: nucleo.y + Math.sin(ph) * ry,
+                z: nucleo.z + Math.cos(ph) * Math.sin(a) * rz
+              });
+            }
+            caminho3D(ctx, pts, cam, true); ctx.stroke();
+          }
+          for (lon = 0; lon < 10; lon++) {
+            var rot = (lon / 10) * Math.PI;
+            pts = [];
+            for (i = 0; i <= 56; i++) {
+              a = (i / 56) * Math.PI * 2;
+              var lx = Math.cos(a), ly = Math.sin(a);
+              pts.push({
+                x: nucleo.x + lx * Math.cos(rot) * (Math.abs(Math.cos(rot)) * rx + Math.abs(Math.sin(rot)) * rz),
+                y: nucleo.y + ly * ry,
+                z: nucleo.z - lx * Math.sin(rot) * (Math.abs(Math.cos(rot)) * rx + Math.abs(Math.sin(rot)) * rz)
+              });
+            }
+            caminho3D(ctx, pts, cam, true); ctx.stroke();
+          }
+          // Costelas do molde, mais firmes.
+          ctx.strokeStyle = rgba("#2dd4bf", 0.38);
+          [0, Math.PI / 4, Math.PI / 2, -Math.PI / 4].forEach(function (rot) {
+            var pts2 = [];
+            for (var j = 0; j <= 72; j++) {
+              var aa = (j / 72) * Math.PI * 2;
+              var lxx = Math.cos(aa), lyy = Math.sin(aa);
+              var rr = Math.abs(Math.cos(rot)) * rx + Math.abs(Math.sin(rot)) * rz;
+              pts2.push({
+                x: nucleo.x + lxx * Math.cos(rot) * rr,
+                y: nucleo.y + lyy * ry,
+                z: nucleo.z - lxx * Math.sin(rot) * rr
+              });
+            }
+            caminho3D(ctx, pts2, cam, true); ctx.stroke();
+          });
+        })();
+
+        // Casca do limite em volta do núcleo.
+        (function () {
+          var raio = Math.max(1.4, Math.hypot(limite.x - nucleo.x, limite.y - nucleo.y, limite.z - nucleo.z));
+          ctx.strokeStyle = rgba("#e8dcc0", 0.14);
+          ctx.lineWidth = 1;
+          for (var k = 0; k < 3; k++) {
+            caminho3D(ctx, circuloPlano(nucleo, raio, (k * Math.PI) / 3, 56), cam, true);
+            ctx.stroke();
+          }
+          var q = projetar(nucleo, cam);
+          var grad = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, raio * q.escala);
+          grad.addColorStop(0, "rgba(232,220,192,0.05)");
+          grad.addColorStop(1, "rgba(232,220,192,0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.arc(q.x, q.y, raio * q.escala, 0, Math.PI * 2); ctx.fill();
+        })();
+
+        // Foros são dimensões distintas: dois planos que se cruzam,
+        // cada foro com seus nós dentro da sua dimensão. A porta fica
+        // na interseção.
+        function dimensaoForo(node, sinal, rotulo) {
+          var rotY = sinal * 0.56;
+          var raio = 5.4;
+          [-0.42, 0, 0.42].forEach(function (off) {
+            var centro = {
+              x: node.x + Math.sin(rotY) * off,
+              y: node.y,
+              z: node.z + Math.cos(rotY) * off
+            };
+            caminho3D(ctx, circuloPlano(centro, raio, rotY, 64), cam, true);
+            ctx.fillStyle = rgba(node.color, off === 0 ? 0.11 : 0.05);
+            ctx.fill();
+          });
+          ctx.strokeStyle = rgba(node.color, 0.55); ctx.lineWidth = 1.4;
+          caminho3D(ctx, circuloPlano(node, raio, rotY, 72), cam, true); ctx.stroke();
+          ctx.strokeStyle = rgba(node.color, 0.28); ctx.lineWidth = 1;
+          [1.8, 3.6].forEach(function (r) {
+            caminho3D(ctx, circuloPlano(node, r, rotY, 56), cam, true); ctx.stroke();
+          });
+          ctx.strokeStyle = rgba(node.color, 0.16);
+          for (var i = 0; i < 8; i++) {
+            var a = (i / 8) * Math.PI * 2;
+            var fim = {
+              x: node.x + Math.cos(a) * raio * Math.cos(rotY),
+              y: node.y + Math.sin(a) * raio,
+              z: node.z - Math.cos(a) * raio * Math.sin(rotY)
+            };
+            caminho3D(ctx, [node, fim], cam, false); ctx.stroke();
+          }
+          // Eventos sincronizados: mesmos pontos espelhados nas duas
+          // dimensões, pulsando na mesma fase.
+          var pulso = cena.reduzido ? 0.8 : 0.55 + (Math.sin(t * 2.4) + 1) * 0.3;
+          [[-2.9, 2.3], [2.7, -1.6], [-1.4, -3.4], [3.4, 3.1]].forEach(function (m) {
+            var mx = sinal * m[0], my = m[1];
+            var p = {
+              x: node.x + mx * Math.cos(rotY) + Math.sin(rotY) * 0.1,
+              y: node.y + my,
+              z: node.z - mx * Math.sin(rotY) + Math.cos(rotY) * 0.1
+            };
+            var q = projetar(p, cam);
+            ctx.fillStyle = rgba(node.color, pulso);
+            ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(2, 0.14 * q.escala), 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "rgba(255,255,255," + (pulso * 0.8) + ")";
+            ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(1, 0.06 * q.escala), 0, Math.PI * 2); ctx.fill();
+          });
+          // Rótulo da dimensão.
+          var topo = { x: node.x, y: node.y + raio + 0.55, z: node.z };
+          var qt = projetar(topo, cam);
+          ctx.font = "600 " + Math.max(8, Math.min(12, 0.24 * qt.escala)) + "px Georgia, 'Times New Roman', serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 8;
+          ctx.fillStyle = "#f5f1e6";
+          ctx.fillText(rotulo, qt.x, qt.y);
+          ctx.shadowBlur = 0;
+        }
+        dimensaoForo(nodeById["foro-pessoa"], 1, "dimensão da pessoa");
+        dimensaoForo(nodeById["foro-tecnico"], -1, "dimensão técnica");
+
+        // Linha de interseção das duas dimensões, atravessando a porta.
+        ctx.strokeStyle = "rgba(245,241,230,0.4)"; ctx.lineWidth = 1.6;
+        caminho3D(ctx, [
+          { x: portas.x, y: portas.y + 1.4 - 5.5, z: portas.z },
+          { x: portas.x, y: portas.y + 1.4 + 5.5, z: portas.z }
+        ], cam, false);
+        ctx.stroke();
+
+        // Ligações.
+        ctx.strokeStyle = "rgba(125,148,189,0.42)"; ctx.lineWidth = 1;
+        EDGES.forEach(function (e) {
+          var a = nodeById[e[0]], b = nodeById[e[1]];
+          var mid = {
+            x: (a.x + b.x) / 2,
+            y: (a.y + b.y) / 2 + Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) * 0.06,
+            z: (a.z + b.z) / 2
+          };
+          var pts = [];
+          for (var i = 0; i <= 24; i++) {
+            var u = i / 24, v = 1 - u;
+            pts.push({
+              x: v * v * a.x + 2 * v * u * mid.x + u * u * b.x,
+              y: v * v * a.y + 2 * v * u * mid.y + u * u * b.y,
+              z: v * v * a.z + 2 * v * u * mid.z + u * u * b.z
+            });
+          }
+          caminho3D(ctx, pts, cam, false); ctx.stroke();
+        });
+
+        // Nós, do fundo para a frente.
+        var ordenados = NODES.map(function (n) {
+          return { n: n, q: projetar(n, cam) };
+        }).sort(function (a, b) { return b.q.prof - a.q.prof; });
+        cena.projetados = ordenados;
+
+        ordenados.forEach(function (item) {
+          var n = item.n, q = item.q;
+          var ativo = n.id === cena.destaque;
+          var pulsoNo = ativo && !cena.reduzido ? 1 + Math.sin(t * 3) * 0.14 : 1;
+          var r = Math.max(3, n.size * q.escala * pulsoNo);
+
+          // Brilho do núcleo.
+          if (n.id === "nucleo") {
+            var intensidade = cena.reduzido ? 0.3 : 0.26 + Math.sin(t * 1.4) * 0.07;
+            var g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r * 3.2);
+            g.addColorStop(0, rgba(n.color, intensidade));
+            g.addColorStop(1, rgba(n.color, 0));
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(q.x, q.y, r * 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+          // Assinatura pulsa aguardando o selo, acesa quando selada.
+          if (n.id === "assinatura" && cena.estadoSelo) {
+            var ai = cena.estadoSelo === "aguardando"
+              ? (cena.reduzido ? 0.45 : 0.35 + Math.sin(t * 3.2) * 0.22)
+              : cena.estadoSelo === "selado" ? 0.42 : 0.1;
+            var g2 = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r * 2.8);
+            g2.addColorStop(0, rgba(n.color, ai));
+            g2.addColorStop(1, rgba(n.color, 0));
+            ctx.fillStyle = g2;
+            ctx.beginPath(); ctx.arc(q.x, q.y, r * 2.8, 0, Math.PI * 2); ctx.fill();
+          }
+
+          if (n.kind === "decisao") {
+            // Octaedro: losango com facetas.
+            ctx.beginPath();
+            ctx.moveTo(q.x, q.y - r); ctx.lineTo(q.x + r * 0.82, q.y);
+            ctx.lineTo(q.x, q.y + r); ctx.lineTo(q.x - r * 0.82, q.y);
+            ctx.closePath();
+            ctx.fillStyle = ativo ? clarear(n.color, 0.25) : n.color;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(q.x, q.y - r); ctx.lineTo(q.x + r * 0.82, q.y); ctx.lineTo(q.x, q.y);
+            ctx.closePath();
+            ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(q.x, q.y + r); ctx.lineTo(q.x - r * 0.82, q.y); ctx.lineTo(q.x, q.y);
+            ctx.closePath();
+            ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.fill();
+          } else {
+            var rr = n.kind === "lente" ? r * 0.72 : r;
+            var grad = ctx.createRadialGradient(
+              q.x - rr * 0.35, q.y - rr * 0.4, rr * 0.1, q.x, q.y, rr);
+            grad.addColorStop(0, clarear(n.color, ativo ? 0.55 : 0.38));
+            grad.addColorStop(0.55, n.color);
+            grad.addColorStop(1, escurecer(n.color, 0.45));
+            ctx.fillStyle = grad;
+            ctx.beginPath(); ctx.arc(q.x, q.y, rr, 0, Math.PI * 2); ctx.fill();
+            if (n.kind === "lente") {
+              ctx.strokeStyle = rgba(n.color, 0.85); ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.ellipse(q.x, q.y, r * 1.25, r * 0.48, -0.42, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+
+          // Anel da porta.
+          if (n.id === "portas") {
+            var giro = cena.reduzido ? 0 : t * 0.25;
+            ctx.strokeStyle = rgba("#e8e4d8", 0.9); ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(q.x, q.y, 1.35 * q.escala, 1.35 * q.escala * 0.78, (giro % Math.PI) * 0.3, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          // Trilha do rastro descendo.
+          if (n.id === "rastro") {
+            for (var i = 1; i <= 7; i++) {
+              var p = {
+                x: n.x + Math.sin(i * 1.1) * 0.28,
+                y: n.y - i * 0.55,
+                z: n.z + Math.cos(i * 0.9) * 0.2
+              };
+              var qp = projetar(p, cam);
+              ctx.fillStyle = rgba("#94a3b8", 0.85 - i * 0.08);
+              ctx.beginPath();
+              ctx.arc(qp.x, qp.y, Math.max(1.2, 0.12 * qp.escala), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          // Anel de seleção da decisão.
+          if (ativo) {
+            ctx.strokeStyle = n.color; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(q.x, q.y, Math.max(n.size, 0.5) * 1.65 * q.escala, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Rótulo.
+          var titulo = n.title.length > 30 ? n.title.slice(0, 29) + "…" : n.title;
+          var fonte = Math.max(8, Math.min(12.5, 0.24 * q.escala));
+          ctx.font = "600 " + fonte + "px Georgia, 'Times New Roman', serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 8;
+          ctx.fillStyle = "#f5f1e6";
+          ctx.fillText(titulo, q.x, q.y - r - fonte * 0.85);
+          ctx.shadowBlur = 0;
+        });
+      }
+
+      function ajustarCena() {
+        var caixa = cena.canvas.parentElement;
+        cena.w = caixa.clientWidth || 1;
+        cena.h = caixa.clientHeight || 1;
+        cena.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cena.canvas.width = Math.round(cena.w * cena.dpr);
+        cena.canvas.height = Math.round(cena.h * cena.dpr);
+        cena.ctx.setTransform(cena.dpr, 0, 0, cena.dpr, 0, 0);
+        // Enquadramento da caixa: em retrato afasta só o bastante para
+        // o sistema inteiro caber legível. A geometria não muda.
+        var aspecto = cena.w / cena.h;
+        var escalaCasa = aspecto < 0.75 ? 1.35 : aspecto < 1.1 ? 1.05 : 1;
+        var raioBase = Math.sqrt(13.5 * 13.5 + 6.0 * 6.0 + 24.5 * 24.5);
+        cena.raioCasa = raioBase * escalaCasa;
+        if (!cena.iniciada) { cena.raio = cena.raioCasa; cena.iniciada = true; }
+      }
+
+      function iniciarCena(onSelect) {
+        cena.canvas = document.getElementById("cena");
+        cena.ctx = cena.canvas.getContext("2d");
+        cena.onSelect = onSelect;
+        ajustarCena();
+        if (window.ResizeObserver) {
+          new ResizeObserver(ajustarCena).observe(cena.canvas.parentElement);
+        } else {
+          window.addEventListener("resize", ajustarCena);
+        }
+
+        var ponteiros = new Map();
+        var baixo = null, pinca = 0;
+        cena.canvas.addEventListener("pointerdown", function (ev) {
+          cena.canvas.setPointerCapture(ev.pointerId);
+          ponteiros.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+          if (ponteiros.size === 1) baixo = { x: ev.clientX, y: ev.clientY, t: performance.now() };
+          if (ponteiros.size === 2) {
+            var ps = Array.from(ponteiros.values());
+            pinca = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
+          }
+          cena.alvoMeta = null; cena.camMeta = null;
+        });
+        cena.canvas.addEventListener("pointermove", function (ev) {
+          if (!ponteiros.has(ev.pointerId)) return;
+          var ant = ponteiros.get(ev.pointerId);
+          ponteiros.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+          if (ponteiros.size === 1) {
+            cena.theta -= (ev.clientX - ant.x) * 0.005;
+            cena.phi = Math.min(2.9, Math.max(0.25, cena.phi - (ev.clientY - ant.y) * 0.005));
+          } else if (ponteiros.size === 2) {
+            var ps = Array.from(ponteiros.values());
+            var d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
+            if (pinca > 0 && d > 0) {
+              cena.raio = Math.min(64, Math.max(4, cena.raio * (pinca / d)));
+            }
+            pinca = d;
+          }
+        });
+        function soltar(ev) {
+          var eraUm = ponteiros.size === 1;
+          ponteiros.delete(ev.pointerId);
+          if (eraUm && baixo) {
+            var movido = Math.hypot(ev.clientX - baixo.x, ev.clientY - baixo.y);
+            var dt = performance.now() - baixo.t;
+            if (movido <= 7 && dt <= 450) tocarNo(ev);
+          }
+          baixo = null;
+        }
+        cena.canvas.addEventListener("pointerup", soltar);
+        cena.canvas.addEventListener("pointercancel", function (ev) {
+          ponteiros.delete(ev.pointerId); baixo = null;
+        });
+        cena.canvas.addEventListener("wheel", function (ev) {
+          ev.preventDefault();
+          cena.raio = Math.min(64, Math.max(4, cena.raio * (ev.deltaY > 0 ? 1.09 : 0.92)));
+        }, { passive: false });
+
+        function tocarNo(ev) {
+          var rect = cena.canvas.getBoundingClientRect();
+          var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+          var melhor = null, melhorDist = Infinity;
+          cena.projetados.forEach(function (item) {
+            var raioToque = Math.max(item.n.size * item.q.escala, 20);
+            var d = Math.hypot(item.q.x - x, item.q.y - y);
+            if (d <= raioToque && d < melhorDist) { melhor = item.n; melhorDist = d; }
+          });
+          if (melhor) {
+            focarNo(melhor.id);
+            if (cena.onSelect) cena.onSelect(melhor.id);
+          }
+        }
+
+        function loop(agora) {
+          try { desenharCena(agora); } catch (e) { /* um quadro ruim não derruba a cena */ }
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      function focarNo(id) {
+        var n = nodeById[id];
+        if (!n) return;
+        cena.alvoMeta = { x: n.x, y: n.y, z: n.z };
+        cena.camMeta = { theta: cena.theta, phi: cena.phi, raio: 10.5 };
+      }
+      function recentralizarCena() {
+        cena.alvoMeta = { x: 0, y: -0.4, z: 0 };
+        cena.camMeta = { theta: cena.thetaCasa, phi: cena.phiCasa, raio: cena.raioCasa };
+      }
+      function cenaPassagem(decision, estadoSelo) {
+        cena.destaque = decision ? DECISION_NODE[decision] : null;
+        cena.estadoSelo = estadoSelo;
+      }
+
+      // ---- A porta, a revisão humana e o rastro ----------------------
+
+      var ICONS = {
+        aprovar: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+        restringir: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h13M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="19" cy="18" r="2"/></svg>',
+        bloquear: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>',
+        revisao_humana: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>',
+        tecnico: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>',
+        pessoa: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 11a3 3 0 0 1 3 3c0 2.5-.5 4.5-1 6"/><path d="M9 14c0 3-.3 5-1 7"/><path d="M6.5 8.5A8 8 0 0 1 12 6a8 8 0 0 1 6 3.2c.6.8 1 1.9 1 3.3 0 2-.2 4-.6 6"/><path d="M4.6 6.2A11 11 0 0 1 12 3a11 11 0 0 1 8.4 4.6c.9 1.2 1.6 2.9 1.6 5.4 0 1.6-.1 3.2-.4 4.8"/><path d="M2.8 9.5C2.3 10.6 2 11.8 2 13c0 2.4.2 4.7.7 7"/></svg>',
+        assinatura: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
+      };
+
+      var estado = {
+        passagens: [],
+        proximoId: 1,
+        selecionadaId: null,
+        expandidaId: null,
+        filtro: "todas",
+        noSelecionado: null
+      };
+
+      function el(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function formatDate(iso) {
+        return new Intl.DateTimeFormat("pt-BR", {
+          day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"
+        }).format(new Date(iso));
+      }
+      function executorText(p) {
+        if (p.status === "aguardando_selo") return "revisão humana — aguardando o auditor assumir e selar";
+        if (p.executor === "pessoa") return "selado pela pessoa nomeada";
+        return "processo automático";
+      }
+      function badge(decision) {
+        var meta = DECISION_META[decision];
+        return '<span class="badge" style="color:' + meta.color + ';border:1px solid ' + meta.color + '">' +
+          ICONS[decision] + esc(meta.label) + "</span>";
+      }
+      function selecionada() {
+        for (var i = 0; i < estado.passagens.length; i++) {
+          if (estado.passagens[i].id === estado.selecionadaId) return estado.passagens[i];
+        }
+        return estado.passagens[0] || null;
+      }
+
+      function forumBlock(nome, sub, cor, icone, veredito, fundamento, confianca) {
+        return '<div class="foro">' +
+          '<p class="nome" style="color:' + cor + '">' + icone + esc(nome) + "</p>" +
+          '<p class="sub">' + esc(sub) + "</p>" +
+          '<p class="veredito">' + esc(VERDICT_LABEL[veredito]) +
+            '<span class="conf">confiança ' + confianca + "%</span></p>" +
+          '<div class="barra" role="img" aria-label="Confiança de ' + confianca + ' por cento">' +
+            '<div style="width:' + confianca + "%;background:" + cor + '"></div></div>' +
+          '<p class="fundamento">' + esc(fundamento) + "</p></div>";
+      }
+
+      function detalhePassagem(p) {
+        var html = '<div class="detalhe"><div class="foros">' +
+          forumBlock("Foro técnico", "o que o sistema calcula · propõe · executa",
+            "var(--tecnico)", ICONS.tecnico, p.tecnicoVerdict, p.tecnicoGrounds, p.tecnicoConfidence) +
+          forumBlock("Foro da pessoa", "quem responde · quem é atingido · pode ser feito?",
+            "var(--pessoa)", ICONS.pessoa, p.pessoaVerdict, p.pessoaGrounds, p.pessoaConfidence) +
+          "</div>";
+        html += '<p class="rotulo-secao">Junta</p>';
+        p.jointNote.split("\n").forEach(function (linha) {
+          html += '<p class="junta-linha">' + esc(linha) + "</p>";
+        });
+        if (p.restrictions.length > 0 &&
+            (p.decision === "restringir" || p.status === "aguardando_selo")) {
+          html += '<p class="rotulo-secao restringir">Restringir — o ato atravessa reduzido ou condicionado</p>' +
+            '<ul class="restricoes">' +
+            p.restrictions.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") +
+            "</ul>";
+        }
+        if (p.sealDecision) {
+          html += '<div class="selo-caixa">' +
+            '<p class="rotulo-secao assinatura" style="margin-top:0">' + ICONS.assinatura +
+            "Assinatura — " + esc(DECISION_META[p.sealDecision].label) +
+            (p.sealedAt ? '<span class="quando">· ' + esc(formatDate(p.sealedAt)) + "</span>" : "") +
+            "</p>" +
+            '<p class="texto">' + esc(p.sealJustification) + "</p></div>";
+        }
+        html += '<details class="ato"><summary>O ato que foi à porta</summary>' +
+          '<p class="meta">' + esc(DESTINATION_LABEL[p.destination]) + " · " +
+          esc(REVERSIBILITY_LABEL[p.reversibility]) +
+          (p.context ? " · Contexto: " + esc(p.context) : "") + "</p>" +
+          '<p class="material">' + esc(p.material) + "</p></details>";
+        html += "</div>";
+        return html;
+      }
+
+      function renderContagem() {
+        var c = el("contagem");
+        var n = estado.passagens.length;
+        if (!n) { c.classList.add("oculto"); c.textContent = ""; return; }
+        var automaticas = estado.passagens.filter(function (p) { return p.status === "executado_automatico"; }).length;
+        var seladas = estado.passagens.filter(function (p) { return p.status === "selado"; }).length;
+        var aguardando = estado.passagens.filter(function (p) { return p.status === "aguardando_selo"; }).length;
+        var html = n + " " + (n === 1 ? "passagem" : "passagens") + " no rastro · " +
+          automaticas + " no processo automático";
+        if (seladas > 0) html += " · " + seladas + " " + (seladas === 1 ? "selada" : "seladas") + " pela pessoa nomeada";
+        if (aguardando > 0) html += ' · <span class="revisao">' + aguardando + " em revisão humana</span>";
+        c.innerHTML = html;
+        c.classList.remove("oculto");
+      }
+
+      function renderCenaRotulo() {
+        var sel = selecionada();
+        if (sel) {
+          el("cena-rotulo-titulo").textContent = sel.title;
+          el("cena-rotulo-sub").textContent = executorText(sel);
+          var selo = el("cena-selo");
+          selo.innerHTML = badge(sel.decision);
+          selo.classList.remove("oculto");
+          cenaPassagem(sel.decision,
+            sel.status === "aguardando_selo" ? "aguardando" :
+            sel.status === "selado" ? "selado" : "automatico");
+        } else {
+          el("cena-rotulo-titulo").textContent =
+            "Foros dimensões distintas, método é molde dentro da sincronicidade";
+          el("cena-rotulo-sub").textContent = "Arraste para girar; toque num nó para abrir";
+          el("cena-selo").classList.add("oculto");
+          cenaPassagem(null, null);
+        }
+      }
+
+      function renderResultado() {
+        var sel = selecionada();
+        var wrap = el("resultado-wrap");
+        if (!sel) { wrap.innerHTML = ""; return; }
+        wrap.innerHTML =
+          '<section class="bloco resultado" aria-labelledby="resultado" style="margin-top:2.5rem">' +
+          '<div class="cab-resultado"><div style="min-width:0">' +
+          '<h2 id="resultado">' + esc(sel.title) + "</h2>" +
+          '<p class="quando">' + esc(formatDate(sel.createdAt)) + " · " + esc(executorText(sel)) + "</p>" +
+          "</div>" + badge(sel.decision) + "</div>" +
+          detalhePassagem(sel) + "</section>";
+      }
+
+      function renderRevisao() {
+        var aguardando = estado.passagens.filter(function (p) { return p.status === "aguardando_selo"; });
+        var wrap = el("revisao-wrap");
+        if (!aguardando.length) { wrap.innerHTML = ""; return; }
+        var html = '<section class="bloco" aria-labelledby="revisao-humana">' +
+          '<h2 id="revisao-humana">' +
+          '<span style="color:var(--revisao);display:inline-flex">' +
+          ICONS.revisao_humana.replace('width="14" height="14"', 'width="24" height="24"') +
+          "</span>Revisão humana (" + aguardando.length + ")</h2>" +
+          '<p class="descricao">A porta não decide; o caso sobe para o auditor, que assume e sela. Na divergência, é o auditor que responde.</p>';
+        aguardando.forEach(function (p) {
+          html += '<article class="revisao">' +
+            '<div class="cab-resultado"><div style="min-width:0">' +
+            "<h3>" + esc(p.title) + "</h3>" +
+            '<p class="quando">' + esc(formatDate(p.createdAt)) + "</p></div>" +
+            badge(p.decision) + "</div>" +
+            detalhePassagem(p) +
+            '<form class="selo" data-selo="' + p.id + '">' +
+            '<p class="aviso">Revisão humana: a porta não decide; o caso sobe para o auditor, que assume e sela. Na divergência, é o auditor que responde.</p>' +
+            '<div class="decisoes" role="group" aria-label="Decisão da revisão humana">' +
+            ["aprovar", "restringir", "bloquear"].map(function (d) {
+              var meta = DECISION_META[d];
+              var ativo = d === "restringir";
+              return '<button type="button" class="decisao-btn" data-decisao="' + d + '" aria-pressed="' + ativo + '" style="' +
+                (ativo
+                  ? "color:var(--on-accent);background:" + meta.color + ";border:1px solid " + meta.color
+                  : "color:" + meta.color + ";border:1px solid " + meta.color) +
+                '">' + ICONS[d] + esc(meta.label) + "</button>";
+            }).join("") +
+            "</div>" +
+            '<div class="campo"><label for="justificativa-' + p.id + '">Justificativa</label>' +
+            '<textarea id="justificativa-' + p.id + '" rows="2" maxlength="2000" placeholder="Explicar é dever a quem atravessa a porta"></textarea></div>' +
+            '<p class="erro oculto" role="alert"></p>' +
+            '<button type="submit" class="btn-primario auto">' +
+            ICONS.assinatura.replace('width="14" height="14"', 'width="18" height="18"') +
+            "Assinar e selar — Morgana Lorena Dartiballe</button>" +
+            "</form></article>";
+        });
+        html += "</section>";
+        wrap.innerHTML = html;
+
+        wrap.querySelectorAll("form.selo").forEach(function (form) {
+          var decisao = "restringir";
+          form.querySelectorAll(".decisao-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              decisao = btn.getAttribute("data-decisao");
+              form.querySelectorAll(".decisao-btn").forEach(function (b) {
+                var d = b.getAttribute("data-decisao");
+                var meta = DECISION_META[d];
+                var ativo = d === decisao;
+                b.setAttribute("aria-pressed", String(ativo));
+                b.style.color = ativo ? "var(--on-accent)" : meta.color;
+                b.style.background = ativo ? meta.color : "transparent";
+                b.style.border = "1px solid " + meta.color;
+              });
+            });
+          });
+          form.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var id = Number(form.getAttribute("data-selo"));
+            var justificativa = form.querySelector("textarea").value.trim();
+            var erro = form.querySelector(".erro");
+            if (!justificativa) {
+              erro.textContent = "A assinatura pede uma justificativa, ainda que breve — é ela que fica no rastro.";
+              erro.classList.remove("oculto");
+              return;
+            }
+            for (var i = 0; i < estado.passagens.length; i++) {
+              var p = estado.passagens[i];
+              if (p.id === id && p.status === "aguardando_selo") {
+                p.decision = decisao;
+                p.status = "selado";
+                p.executor = "pessoa";
+                p.sealDecision = decisao;
+                p.sealJustification = justificativa;
+                p.sealedAt = new Date().toISOString();
+                estado.selecionadaId = p.id;
+                estado.expandidaId = p.id;
+              }
+            }
+            renderTudo();
+          });
+        });
+      }
+
+      function renderFiltros() {
+        var wrap = el("filtros");
+        var html = '<button type="button" class="filtro-btn' +
+          (estado.filtro === "todas" ? " ativo" : "") +
+          '" data-filtro="todas" aria-pressed="' + (estado.filtro === "todas") + '">' +
+          "Todas (" + estado.passagens.length + ")</button>";
+        Object.keys(DECISION_META).forEach(function (d) {
+          var count = estado.passagens.filter(function (p) { return p.decision === d; }).length;
+          html += '<button type="button" class="filtro-btn' +
+            (estado.filtro === d ? " ativo" : "") +
+            '" data-filtro="' + d + '" aria-pressed="' + (estado.filtro === d) + '">' +
+            esc(DECISION_META[d].label) + " (" + count + ")</button>";
+        });
+        wrap.innerHTML = html;
+        wrap.querySelectorAll(".filtro-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            estado.filtro = btn.getAttribute("data-filtro");
+            renderFiltros();
+            renderRastro();
+          });
+        });
+      }
+
+      function renderRastro() {
+        var wrap = el("rastro-lista");
+        var filtradas = estado.filtro === "todas"
+          ? estado.passagens
+          : estado.passagens.filter(function (p) { return p.decision === estado.filtro; });
+        el("baixar-rastro").disabled = estado.passagens.length === 0;
+        if (!filtradas.length) {
+          wrap.innerHTML = '<p class="vazio">' +
+            (estado.passagens.length === 0
+              ? "Nenhum ato ainda foi à porta. O primeiro entra pelo formulário acima."
+              : "Nenhum ato com esta decisão no rastro.") + "</p>";
+          return;
+        }
+        var sel = selecionada();
+        wrap.innerHTML = '<ul class="rastro">' + filtradas.map(function (p) {
+          var expandida = estado.expandidaId === p.id;
+          return '<li class="' + (sel && sel.id === p.id ? "selecionado" : "") + '">' +
+            '<button type="button" class="rastro-cab" data-passagem="' + p.id +
+            '" aria-expanded="' + expandida + '">' +
+            '<span class="info"><span class="titulo">' + esc(p.title) + "</span>" +
+            '<span class="meta">' + esc(formatDate(p.createdAt)) + " · " + esc(executorText(p)) +
+            " · foro técnico " + esc(VERDICT_LABEL[p.tecnicoVerdict]) +
+            " · foro da pessoa " + esc(VERDICT_LABEL[p.pessoaVerdict]) + "</span></span>" +
+            badge(p.decision) + "</button>" +
+            (expandida ? detalhePassagem(p) : "") + "</li>";
+        }).join("") + "</ul>";
+        wrap.querySelectorAll(".rastro-cab").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = Number(btn.getAttribute("data-passagem"));
+            estado.selecionadaId = id;
+            estado.expandidaId = estado.expandidaId === id ? null : id;
+            renderTudo();
+          });
+        });
+      }
+
+      function renderNo() {
+        var cartao = el("cartao-no");
+        var info = estado.noSelecionado ? NODE_INFO[estado.noSelecionado] : null;
+        if (!info) { cartao.classList.add("oculto"); return; }
+        el("no-titulo").textContent = info.title;
+        el("no-descricao").textContent = info.description;
+        cartao.classList.remove("oculto");
+      }
+
+      function renderTudo() {
+        renderContagem();
+        renderCenaRotulo();
+        renderResultado();
+        renderRevisao();
+        renderFiltros();
+        renderRastro();
+        renderNo();
+      }
+
+      function baixar(nome, conteudo, tipo) {
+        var blob = new Blob([conteudo], { type: tipo });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = nome;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      }
+
+      // Glossário.
+      el("glossario").innerHTML = GLOSSARY.map(function (item) {
+        return '<div class="item"><dt>' + esc(item[0]) + "</dt><dd>" + esc(item[1]) + "</dd></div>";
+      }).join("");
+
+      iniciarCena(function (id) {
+        estado.noSelecionado = id;
+        renderNo();
+      });
+      el("recentralizar").addEventListener("click", function () {
+        estado.noSelecionado = null;
+        renderNo();
+        recentralizarCena();
+      });
+      el("no-fechar").addEventListener("click", function () {
+        estado.noSelecionado = null;
+        renderNo();
+      });
+
+      el("form-porta").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var material = el("material").value.trim();
+        var erro = el("form-erro");
+        if (!material) {
+          erro.textContent = "Cole ou escreva o ato que vai à porta.";
+          erro.classList.remove("oculto");
+          return;
+        }
+        erro.classList.add("oculto");
+        var btn = el("btn-passar");
+        btn.disabled = true;
+        btn.innerHTML = '<svg class="girando" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>Os dois foros, ao mesmo tempo…';
+
+        var ato = {
+          title: el("titulo").value.trim(),
+          material: material,
+          context: el("contexto").value.trim(),
+          destination: el("destino").value,
+          reversibility: el("reversibilidade").value
+        };
+        // O exame corre no navegador; a breve espera é a junta dos
+        // dois foros acontecendo ao mesmo tempo.
+        setTimeout(function () {
+          var resultado = passarPelaPorta(ato);
+          var titulo = ato.title ||
+            (material.split("\n").filter(function (l) { return l.trim(); })[0] || "Passagem sem título")
+              .trim().slice(0, 80);
+          var passagem = {
+            id: estado.proximoId++,
+            title: titulo,
+            material: ato.material,
+            context: ato.context,
+            destination: ato.destination,
+            reversibility: ato.reversibility,
+            decision: resultado.decision,
+            status: resultado.status,
+            executor: resultado.executor,
+            tecnicoVerdict: resultado.tecnicoVerdict,
+            tecnicoGrounds: resultado.tecnicoGrounds,
+            tecnicoConfidence: resultado.tecnicoConfidence,
+            pessoaVerdict: resultado.pessoaVerdict,
+            pessoaGrounds: resultado.pessoaGrounds,
+            pessoaConfidence: resultado.pessoaConfidence,
+            jointNote: resultado.jointNote,
+            restrictions: resultado.restrictions,
+            sealDecision: null,
+            sealJustification: null,
+            sealedAt: null,
+            createdAt: new Date().toISOString()
+          };
+          estado.passagens.unshift(passagem);
+          estado.selecionadaId = passagem.id;
+          estado.expandidaId = passagem.id;
+          el("titulo").value = "";
+          el("material").value = "";
+          el("contexto").value = "";
+          btn.disabled = false;
+          btn.textContent = "Passar pela porta";
+          renderTudo();
+          var alvo = el("resultado-wrap");
+          if (alvo && alvo.firstElementChild) {
+            alvo.firstElementChild.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }, 450);
+      });
+
+      el("baixar-rastro").addEventListener("click", function () {
+        baixar("rastro-porta-dartiballe.json",
+          JSON.stringify({
+            autora: "Morgana Lorena Dartiballe",
+            exportadoEm: new Date().toISOString(),
+            passagens: estado.passagens
+          }, null, 2),
+          "application/json");
+      });
+
+      el("baixar-html").addEventListener("click", function () {
+        var clone = document.documentElement.cloneNode(true);
+        ["resultado-wrap", "revisao-wrap", "rastro-lista", "filtros", "glossario"].forEach(function (id) {
+          var node = clone.querySelector("#" + id);
+          if (node) node.innerHTML = "";
+        });
+        var contagem = clone.querySelector("#contagem");
+        if (contagem) { contagem.innerHTML = ""; contagem.classList.add("oculto"); }
+        var selo = clone.querySelector("#cena-selo");
+        if (selo) { selo.innerHTML = ""; selo.classList.add("oculto"); }
+        var cartao = clone.querySelector("#cartao-no");
+        if (cartao) cartao.classList.add("oculto");
+        clone.querySelectorAll("input, textarea").forEach(function (campo) {
+          campo.removeAttribute("value");
+          campo.textContent = "";
+        });
+        baixar("porta-dartiballe.html",
+          "<!doctype html>\n" + clone.outerHTML + "\n",
+          "text/html");
+      });
+
+      renderTudo();
+    </script>
+  </body>
+</html>
