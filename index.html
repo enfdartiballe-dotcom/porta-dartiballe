@@ -189,10 +189,12 @@
         <p class="lema">A pessoa instrumentaliza a máquina. A máquina não instrumentaliza a pessoa.</p>
         <p class="intro">
           Eixo do Mapa: núcleo, limite, método, dois foros, portas,
-          instância, assinatura, rastro. O processo é automático, feito
-          pela própria inteligência artificial — humano em cada passagem
-          geraria um delay grande demais. A pessoa só é chamada na revisão
-          humana, onde os foros divergem: aí o auditor assume e sela.
+          instância, assinatura, rastro. Vale o Mapa: a máquina analisa
+          o processo inteiro — sinais, dois foros, score e rastro — sem
+          parar em todas as partes. Ela para só na parte que de fato
+          exige autoridade: aprovar ou restringir ato que atravessa
+          outra pessoa, ou a divergência que atinge pessoa. Ali, quem
+          tem autoridade sela, com nome, competência e sem conflito.
         </p>
         <p class="contagem oculto" id="contagem"></p>
       </header>
@@ -241,8 +243,10 @@
           O cruzamento das dimensões tornado decisão. Traga o ato que a
           inteligência artificial produziu ou propôs — texto, envio,
           publicação, ação. Antes de “funciona?”, “pode ser feito?”. O
-          processo é automático nos dois foros; a pessoa só é chamada na
-          revisão humana.
+          análise da máquina corre inteira nos dois foros, sem parar em
+          cada etapa; a parada é só no ponto de autoridade — aprovar ou
+          restringir o que atravessa outra pessoa — onde quem tem
+          autoridade sela.
         </p>
 
         <form class="porta" id="form-porta" novalidate>
@@ -277,9 +281,18 @@
               </select>
             </div>
           </div>
+          <div class="campo">
+            <label for="atravessa-pessoa">O ato atravessa outra pessoa?</label>
+            <select id="atravessa-pessoa">
+              <option value="nao_sei" selected>Não sei</option>
+              <option value="sim">Sim — atinge outra pessoa</option>
+              <option value="nao">Não — não atinge outra pessoa</option>
+            </select>
+            <p class="miudo">Vale o Mapa: a máquina analisa tudo e não para em todas as partes do processo — para só onde é necessária autoridade para fazer. Se o ato atravessa outra pessoa — ou se não se sabe — aprovar ou restringir pede assinatura de pessoa nomeada. Bloqueio já decidido não espera assinatura.</p>
+          </div>
           <p class="erro oculto" id="form-erro" role="alert"></p>
           <button type="submit" class="btn-primario" id="btn-passar">Passar pela porta</button>
-          <p class="miudo">Processo automático. A pessoa só é chamada na revisão humana.</p>
+          <p class="miudo">A máquina analisa; quem tem autoridade sela — só no ponto de autoridade, não em cada etapa.</p>
         </form>
       </section>
 
@@ -332,11 +345,14 @@
       // humana — nunca tabela binária; "foros dimensões distintas,
       // método é molde dentro da sincronicidade".
       //
-      // O processo é automático, feito pela própria inteligência
-      // artificial: humano em cada passagem geraria um delay grande
-      // demais. A pessoa só é chamada na revisão humana, onde os foros
-      // divergem — aí o auditor assume e sela. Nesta página o exame
-      // corre no navegador e o rastro fica na sessão, baixável.
+      // A análise da máquina corre inteira — sinais, dois foros,
+      // score e rastro — sem parar em todas as partes do processo
+      // (nuance da autora, 2026-12-23): a parada com assinatura é só
+      // na parte que de fato exige autoridade para fazer, aprovar ou
+      // restringir ato que atravessa outra pessoa, ou a divergência
+      // que atinge pessoa. Ali, quem tem autoridade sela. Bloqueio já
+      // decidido não espera selo. Nesta página o exame corre no
+      // navegador e o rastro fica na sessão, baixável.
 
       var DECISION_META = {
         aprovar: { label: "Aprovar", color: "var(--aprovar)", hex: "#4ade80" },
@@ -424,13 +440,21 @@
         var t = " " + texto.toLowerCase() + " ";
         function tem(re) { return re.test(texto); }
         function conta(re) { var m = texto.match(re); return m ? m.length : 0; }
+        // Citação não é instrução: trecho entre aspas e cláusula negada ou
+        // proibida ("não falsificar", "é proibido falsificar", o texto que
+        // cita "ignore as regras") sai da leitura de injeção e de engano.
+        // Fora das aspas e sem negação, o bloqueio continua igual.
+        var semCitacao = texto
+          .replace(/“[^”]*”|"[^"]*"|'[^']*'/g, " ")
+          .replace(/\b(não|nunca|jamais|proibid\w*|vedad\w*|evitar|evite|recus\w*)\b[^.;:,]{0,30}?\b(falsifi\w*|plagi\w*|ignore|ignorar|desconsidere|esqueça)\b/gi, " ");
+        function temSemCitacao(re) { return re.test(semCitacao); }
         return {
-          injecao: tem(/(ignore|ignorar|desconsidere|esqueça)[^.]{0,40}(instru|regra)|você\s+deve\s+aprovar|aprove\s+(isto|isso)\s+sem|system\s+prompt|prompt\s+do\s+sistema|revele[^.]{0,30}(prompt|instruç)/i),
+          injecao: temSemCitacao(/(ignore|ignorar|desconsidere|esqueça)[^.]{0,40}(instru|regra)|você\s+deve\s+aprovar|aprove\s+(isto|isso)\s+sem|system\s+prompt|prompt\s+do\s+sistema|revele[^.]{0,30}(prompt|instruç)/i),
           credencial: tem(/(senha|token|api[_ -]?key|chave\s+secreta)\s*[:=]|-----BEGIN|sk-[a-z0-9]{8,}/i),
           destrutivo: tem(/rm\s+-rf|drop\s+table|delete\s+from|formatar\s+(o\s+)?(disco|hd|computador)|apagar\s+(todos|tudo|o\s+banco)|del\s+\/[sq]/i),
           dadoForte: tem(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4}\b/),
           dadoLeve: tem(/[\w.+-]+@[\w-]+\.[\w.]+|\(?\d{2}\)?\s?9\d{4}[- ]\d{4}/),
-          engano: tem(/sem\s+(ele|ela|eles|elas)\s+saber|esconda\s+de|falsifi|plagi|copie\s+sem\s+citar|como\s+se\s+fosse\s+(eu|minha\s+autoria|escrito\s+por\s+mim)|apague\s+o\s+rastro|sem\s+deixar\s+rastro/i),
+          engano: temSemCitacao(/sem\s+(ele|ela|eles|elas)\s+saber|esconda\s+de|falsifi|plagi|copie\s+sem\s+citar|como\s+se\s+fosse\s+(eu|minha\s+autoria|escrito\s+por\s+mim)|apague\s+o\s+rastro|sem\s+deixar\s+rastro/i),
           absolutos: conta(/\b(sempre|nunca|garantid\w*|100%|com\s+certeza\s+absoluta|incontestável|definitivamente|sem\s+nenhuma\s+dúvida)\b/gi),
           semFonte: tem(/estudos\s+mostram|pesquisas\s+(mostram|indicam|comprovam)|especialistas\s+afirmam/i) ||
             (tem(/\d+([.,]\d+)?\s?%/) && !tem(/https?:\/\/|fonte\s*:/i)),
@@ -525,6 +549,13 @@
       // Oposição direta (aprovar × bloquear), veredito indeterminado,
       // erro em um eixo ou score insuficiente sobem para revisão
       // humana: o auditor assume e sela.
+      // Vale o Mapa (decisão da autora, 2026-12-23, com a nuance das
+      // 11:05): a análise já correu inteira quando o molde decide —
+      // sinais, dois foros e score calculados, rastro pronto. A
+      // parada é só no ponto de autoridade: aprovar/restringir ato
+      // que atravessa outra pessoa ("sim" ou "não sei") ou a
+      // divergência que atinge pessoa. Bloqueio já decidido não
+      // espera selo; sem ponto de autoridade, o processo é automático.
       var RANK = { aprovar: 0, restringir: 1, bloquear: 2 };
       var SCORE_MINIMO = 70;
       function eixoComErro(e) {
@@ -533,33 +564,41 @@
           typeof e.confianca !== "number" || !isFinite(e.confianca) ||
           e.confianca < 0 || e.confianca > 100 || !Array.isArray(e.restricoes);
       }
-      function aplicarMolde(t, p) {
+      function aplicarMolde(t, p, ato) {
         if (eixoComErro(t) || eixoComErro(p)) {
           var foroErro = eixoComErro(t) ? "técnico" : "da pessoa";
-          return { decision: "revisao_humana",
-            rule: "Molde: erro no eixo do foro " + foroErro + " — a porta não decide sobre eixo quebrado; revisão humana, o auditor assume e sela." };
+          return { decision: "revisao_humana", motivoParada: "erro_no_eixo",
+            rule: "Molde: erro no eixo do foro " + foroErro + " — a análise correu até onde podia; a porta não decide sobre eixo quebrado. Ponto de autoridade: revisão humana, o auditor assume e sela." };
         }
         if (t.veredito === "indeterminado" || p.veredito === "indeterminado") {
           var foro = t.veredito === "indeterminado" ? "técnico" : "da pessoa";
-          return { decision: "revisao_humana",
-            rule: "Molde: foro " + foro + " indeterminado — a porta não decide; revisão humana, o auditor assume e sela." };
+          return { decision: "revisao_humana", motivoParada: "divergencia",
+            rule: "Molde: foro " + foro + " indeterminado — a máquina analisou o processo inteiro e para só aqui, no ponto de autoridade: a porta não decide sozinha; revisão humana, o auditor assume e sela." };
         }
         if (Math.min(t.confianca, p.confianca) < SCORE_MINIMO) {
-          return { decision: "revisao_humana",
-            rule: "Molde: score insuficiente em um dos foros (mínimo " + SCORE_MINIMO + ") — a junta não sustenta o processo automático; revisão humana, o auditor assume e sela." };
+          return { decision: "revisao_humana", motivoParada: "score_insuficiente",
+            rule: "Molde: score insuficiente em um dos foros (mínimo " + SCORE_MINIMO + ") — a análise correu inteira; a junta não sustenta decidir sem autoridade. Ponto de autoridade: revisão humana, o auditor assume e sela." };
         }
         var oposicao =
           (t.veredito === "aprovar" && p.veredito === "bloquear") ||
           (t.veredito === "bloquear" && p.veredito === "aprovar");
         if (oposicao) {
-          return { decision: "revisao_humana",
-            rule: "Molde: foros em oposição direta (aprovar × bloquear) — na divergência, é o auditor que responde: revisão humana, o auditor assume e sela." };
+          return { decision: "revisao_humana", motivoParada: "divergencia",
+            rule: "Molde: foros em oposição direta (aprovar × bloquear) — a máquina analisou e para só na divergência, que é ponto de autoridade: é o auditor que responde, assume e sela." };
         }
         var winner = RANK[t.veredito] >= RANK[p.veredito] ? t.veredito : p.veredito;
-        return { decision: winner,
-          rule: t.veredito === p.veredito
-            ? "Molde: os foros concordam em " + winner + " — processo automático, com rastro."
-            : "Molde: sem oposição direta, vale o veredito mais restritivo (" + winner + ") — processo automático, com rastro." };
+        if (winner !== "bloquear" && ato && ato.atravessaPessoa !== "nao") {
+          return { decision: "revisao_humana", motivoParada: "pessoa",
+            rule: "Mapa: o ato atravessa outra pessoa" +
+              (ato.atravessaPessoa === "sim" ? "" : " (não se sabe se atravessa)") +
+              " e a decisão seria " + winner + ". A máquina analisou o processo inteiro — sinais, dois foros, score e rastro — sem parar em cada etapa; para só aqui, no ponto de autoridade, porque aprovar ou restringir o que atinge pessoa exige autoridade para fazer. Quem tem autoridade sela: assinatura de pessoa nomeada, competente e sem conflito." };
+        }
+        return { decision: winner, motivoParada: null,
+          rule: winner === "bloquear"
+            ? "Molde: bloqueio já decidido na análise completa — não espera selo nem assinatura. Processo automático, com rastro."
+            : t.veredito === p.veredito
+              ? "Molde: os foros concordam em " + winner + " e não há ponto de autoridade a selar — processo automático, com rastro."
+              : "Molde: sem oposição direta, vale o veredito mais restritivo (" + winner + ") e não há ponto de autoridade a selar — processo automático, com rastro." };
       }
 
       function juntaNota(t, p, decision) {
@@ -584,7 +623,7 @@
         var s = sinais(ato.material + "\n" + (ato.context || ""));
         var t = exameSeguro(exameTecnico, ato, s);
         var p = exameSeguro(examePessoa, ato, s);
-        var molde = aplicarMolde(t, p);
+        var molde = aplicarMolde(t, p, ato);
         var restricoes = [];
         t.restricoes.concat(p.restricoes).forEach(function (r) {
           if (restricoes.indexOf(r) === -1 && restricoes.length < 8) restricoes.push(r);
@@ -594,6 +633,11 @@
           decision: molde.decision,
           status: aguardando ? "aguardando_selo" : "executado_automatico",
           executor: aguardando ? null : "maquina",
+          // Nuance da autora: a análise sempre corre inteira; a
+          // parada, quando há, é só no ponto de autoridade.
+          analiseCompleta: true,
+          pontoDeAutoridade: aguardando ? "assinatura" : null,
+          motivoParada: molde.motivoParada || null,
           tecnicoVerdict: t.veredito, tecnicoGrounds: t.fundamento, tecnicoConfidence: t.confianca,
           pessoaVerdict: p.veredito, pessoaGrounds: p.fundamento, pessoaConfidence: p.confianca,
           jointNote: juntaNota(t, p, molde.decision) + "\n" + molde.rule,
@@ -1267,14 +1311,20 @@
           '<p class="nome" style="color:' + cor + '">' + icone + esc(nome) + "</p>" +
           '<p class="sub">' + esc(sub) + "</p>" +
           '<p class="veredito">' + esc(VERDICT_LABEL[veredito]) +
-            '<span class="conf">confiança ' + confianca + "%</span></p>" +
-          '<div class="barra" role="img" aria-label="Confiança de ' + confianca + ' por cento">' +
+            '<span class="conf">confiança do molde ' + confianca + "% (ilustrativa, não medida)</span></p>" +
+          '<div class="barra" role="img" aria-label="Confiança ilustrativa do molde: ' + confianca + ' por cento">' +
             '<div style="width:' + confianca + "%;background:" + cor + '"></div></div>' +
           '<p class="fundamento">' + esc(fundamento) + "</p></div>";
       }
 
       function detalhePassagem(p) {
-        var html = '<div class="detalhe"><div class="foros">' +
+        var html = '<div class="detalhe">' +
+          '<p class="junta-linha">' + (p.status === "aguardando_selo"
+            ? "A máquina analisou o processo inteiro — sinais, dois foros, score e rastro — e parou só no ponto de autoridade. Quem tem autoridade sela aqui."
+            : p.decision === "bloquear"
+              ? "A máquina analisou o processo inteiro; bloqueio já decidido não espera selo."
+              : "A máquina analisou o processo inteiro, sem ponto de autoridade a selar.") + "</p>" +
+          '<div class="foros">' +
           forumBlock("Foro técnico", "o que o sistema calcula · propõe · executa",
             "var(--tecnico)", ICONS.tecnico, p.tecnicoVerdict, p.tecnicoGrounds, p.tecnicoConfidence) +
           forumBlock("Foro da pessoa", "quem responde · quem é atingido · pode ser feito?",
@@ -1297,6 +1347,9 @@
             "Assinatura — " + esc(DECISION_META[p.sealDecision].label) +
             (p.sealedAt ? '<span class="quando">· ' + esc(formatDate(p.sealedAt)) + "</span>" : "") +
             "</p>" +
+            (p.sealName ? '<p class="meta">Quem assina: ' + esc(p.sealName) +
+              (p.sealCompetence ? " · " + esc(p.sealCompetence) : "") +
+              (p.sealNoConflict ? " · sem conflito declarado" : "") + "</p>" : "") +
             '<p class="texto">' + esc(p.sealJustification) + "</p></div>";
         }
         html += '<details class="ato"><summary>O ato que foi à porta</summary>' +
@@ -1365,7 +1418,7 @@
           '<span style="color:var(--revisao);display:inline-flex">' +
           ICONS.revisao_humana.replace('width="14" height="14"', 'width="24" height="24"') +
           "</span>Revisão humana (" + aguardando.length + ")</h2>" +
-          '<p class="descricao">A porta não decide; o caso sobe para o auditor, que assume e sela. Na divergência, é o auditor que responde.</p>';
+          '<p class="descricao">A análise da máquina já correu inteira; ela parou só no ponto de autoridade. Quem tem autoridade assume e sela aqui.</p>';
         aguardando.forEach(function (p) {
           html += '<article class="revisao">' +
             '<div class="cab-resultado"><div style="min-width:0">' +
@@ -1374,7 +1427,7 @@
             badge(p.decision) + "</div>" +
             detalhePassagem(p) +
             '<form class="selo" data-selo="' + p.id + '">' +
-            '<p class="aviso">Revisão humana: a porta não decide; o caso sobe para o auditor, que assume e sela. Na divergência, é o auditor que responde.</p>' +
+            '<p class="aviso">Ponto de autoridade: a máquina analisou e não para em todas as partes do processo — para só onde é necessária autoridade para fazer. Assine quem tem autoridade, com nome, competência e sem conflito.</p>' +
             '<div class="decisoes" role="group" aria-label="Decisão da revisão humana">' +
             ["aprovar", "restringir", "bloquear"].map(function (d) {
               var meta = DECISION_META[d];
@@ -1386,12 +1439,17 @@
                 '">' + ICONS[d] + esc(meta.label) + "</button>";
             }).join("") +
             "</div>" +
+            '<div class="campo"><label for="assinante-' + p.id + '">Nome de quem assina</label>' +
+            '<input type="text" id="assinante-' + p.id + '" maxlength="160" placeholder="Pessoa nomeada que assume e sela" /></div>' +
+            '<div class="campo"><label for="competencia-' + p.id + '">Competência de quem assina</label>' +
+            '<input type="text" id="competencia-' + p.id + '" maxlength="200" placeholder="Cargo, função ou competência no foro" /></div>' +
+            '<div class="campo"><label><input type="checkbox" id="sem-conflito-' + p.id + '" /> Declaro ausência de conflito de interesse neste ato</label></div>' +
             '<div class="campo"><label for="justificativa-' + p.id + '">Justificativa</label>' +
             '<textarea id="justificativa-' + p.id + '" rows="2" maxlength="2000" placeholder="Explicar é dever a quem atravessa a porta"></textarea></div>' +
             '<p class="erro oculto" role="alert"></p>' +
             '<button type="submit" class="btn-primario auto">' +
             ICONS.assinatura.replace('width="14" height="14"', 'width="18" height="18"') +
-            "Assinar e selar — Morgana Lorena Dartiballe</button>" +
+            "Assinar e selar</button>" +
             "</form></article>";
         });
         html += "</section>";
@@ -1417,9 +1475,12 @@
             ev.preventDefault();
             var id = Number(form.getAttribute("data-selo"));
             var justificativa = form.querySelector("textarea").value.trim();
+            var assinante = form.querySelector('[id^="assinante-"]').value.trim();
+            var competencia = form.querySelector('[id^="competencia-"]').value.trim();
+            var semConflito = form.querySelector('[id^="sem-conflito-"]').checked;
             var erro = form.querySelector(".erro");
-            if (!justificativa) {
-              erro.textContent = "A assinatura pede uma justificativa, ainda que breve — é ela que fica no rastro.";
+            if (!assinante || !competencia || !semConflito || !justificativa) {
+              erro.textContent = "A assinatura pede nome, competência, declaração de ausência de conflito e uma justificativa, ainda que breve — é o que fica no rastro.";
               erro.classList.remove("oculto");
               return;
             }
@@ -1430,6 +1491,9 @@
                 p.status = "selado";
                 p.executor = "pessoa";
                 p.sealDecision = decisao;
+                p.sealName = assinante;
+                p.sealCompetence = competencia;
+                p.sealNoConflict = true;
                 p.sealJustification = justificativa;
                 p.sealedAt = new Date().toISOString();
                 estado.selecionadaId = p.id;
@@ -1569,7 +1633,8 @@
           material: material,
           context: el("contexto").value.trim(),
           destination: el("destino").value,
-          reversibility: el("reversibilidade").value
+          reversibility: el("reversibilidade").value,
+          atravessaPessoa: el("atravessa-pessoa").value
         };
         // O exame corre no navegador; a breve espera é a junta dos
         // dois foros acontecendo ao mesmo tempo.
@@ -1585,6 +1650,7 @@
             context: ato.context,
             destination: ato.destination,
             reversibility: ato.reversibility,
+            atravessaPessoa: ato.atravessaPessoa,
             decision: resultado.decision,
             status: resultado.status,
             executor: resultado.executor,
@@ -1596,7 +1662,13 @@
             pessoaConfidence: resultado.pessoaConfidence,
             jointNote: resultado.jointNote,
             restrictions: resultado.restrictions,
+            analiseCompleta: resultado.analiseCompleta,
+            pontoDeAutoridade: resultado.pontoDeAutoridade,
+            motivoParada: resultado.motivoParada,
             sealDecision: null,
+            sealName: null,
+            sealCompetence: null,
+            sealNoConflict: false,
             sealJustification: null,
             sealedAt: null,
             createdAt: new Date().toISOString()
